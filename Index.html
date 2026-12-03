@@ -1,0 +1,2840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Wonderling | Soft & Stylish Baby & Kids Clothing (0–5 Years)</title>
+  <!-- Google Fonts: Fredoka (playful rounded headings) + Plus Jakarta Sans + Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            display: ['Fredoka', 'Plus Jakarta Sans', 'sans-serif'],
+            heading: ['Plus Jakarta Sans', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            lavender: {
+              light: '#EFE8FA',
+              hero: '#E8DDF8',
+              card: '#ECE6F8',
+            },
+            brand: {
+              purple: '#7C3AED',
+              hover: '#6D28D9',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1E293B;
+      background-color: #FFFFFF;
+      overflow-x: hidden;
+    }
+    h1, h2, h3, .font-heading {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .font-display {
+      font-family: 'Fredoka', sans-serif;
+    }
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F8FAFC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #CBD5E1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94A3B8;
+    }
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+    .animate-float {
+      animation: floatSlow 4s ease-in-out infinite;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); }
+      to { transform: translateX(0); }
+    }
+    .drawer-enter {
+      animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    .card-zoom img {
+      transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    .card-zoom:hover img {
+      transform: scale(1.06);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-purple-200 selection:text-purple-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-[100] flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main App Root -->
+  <div id="app"></div>
+
+  <script>
+    /*************************************************************************
+     * WONDERLING DATA SEED & STATE MANAGEMENT (0-5 YEARS KIDS BOUTIQUE)
+     *************************************************************************/
+    const AGES = ['0-6M', '6-12M', '1-2Y', '2-4Y', '4-5Y'];
+    const AGE_CARDS = [
+      { id: '0-6M', label: 'Newborn', sub: '0–6 months', bg: '#A7F3D0', ring: '#6EE7B7', emoji: '👶' },
+      { id: '6-12M', label: 'Infant', sub: '6–12 months', bg: '#BAE6FD', ring: '#7DD3FC', emoji: '🍼' },
+      { id: '1-2Y', label: 'Toddler', sub: '1–2 years', bg: '#FBCFE8', ring: '#F472B6', emoji: '🧸' },
+      { id: '2-4Y', label: 'Little Kids', sub: '2–4 years', bg: '#FDE68A', ring: '#FBBF24', emoji: '🎈' },
+      { id: '4-5Y', label: 'Pre-School', sub: '4–5 years', bg: '#DDD6FE', ring: '#A78BFA', emoji: '🎒' },
+    ];
+
+    const CATEGORIES = ['Casuals', 'Festive', 'Daily', 'Traditional', 'Dresses', 'Party'];
+
+    // Reliable studio/kids apparel imagery
+    const IMG = {
+      heroBaby: 'https://images.unsplash.com/photo-1519689680058-324335c77eba?auto=format&fit=crop&w=900&q=85',
+      cardiganPink: 'https://images.unsplash.com/photo-1522771930-78848d9293e8?auto=format&fit=crop&w=700&q=80',
+      knitCoord: 'https://images.unsplash.com/photo-1515488042361-ee00e0ddd4e4?auto=format&fit=crop&w=700&q=80',
+      romperRed: 'https://images.unsplash.com/photo-1503919545889-aef636e10ad4?auto=format&fit=crop&w=700&q=80',
+      rompSet: 'https://images.unsplash.com/photo-1519238263530-99bdd11df2ea?auto=format&fit=crop&w=700&q=80',
+      twirlRomper: 'https://images.unsplash.com/photo-1543854589-fdd815f176e0?auto=format&fit=crop&w=700&q=80',
+      marisSet: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=700&q=80',
+      floralSet: 'https://images.unsplash.com/photo-1622290291468-a28f7a7dc6a8?auto=format&fit=crop&w=700&q=80',
+      larkCardigan: 'https://images.unsplash.com/photo-1596870230751-ebdfce98ec42?auto=format&fit=crop&w=700&q=80',
+      rainbowTee: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?auto=format&fit=crop&w=700&q=80',
+      dinoHoodie: 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?auto=format&fit=crop&w=700&q=80',
+      joggers: 'https://images.unsplash.com/photo-1503454537195-1dcabb73ffb9?auto=format&fit=crop&w=700&q=80',
+      festiveBoy: 'https://images.unsplash.com/photo-1514090458221-65bb69cf63e6?auto=format&fit=crop&w=700&q=80',
+      traditionalGirl: 'https://images.unsplash.com/photo-1567113463300-102a7eb3cb26?auto=format&fit=crop&w=700&q=80',
+      partyDress: 'https://images.unsplash.com/photo-1518831959646-742c3a14ebf7?auto=format&fit=crop&w=700&q=80',
+      muslinOnesie: 'https://images.unsplash.com/photo-1555009393-f20bdb245c4d?auto=format&fit=crop&w=700&q=80',
+      denimOveralls: 'https://images.unsplash.com/photo-1519457431-44ccd64a579b?auto=format&fit=crop&w=700&q=80'
+    };
+
+    const INITIAL_PRODUCTS = [
+      {
+        id: 'WND-01',
+        title: 'Heart Bow Knit Cardigan',
+        category: 'Casuals',
+        gender: 'Girl',
+        fabric: '100% Organic Cotton Knit',
+        price: 1599,
+        mrp: 1999,
+        rating: 4.9,
+        reviewsCount: 48,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.cardiganPink,
+        gallery: [IMG.cardiganPink, IMG.larkCardigan, IMG.knitCoord],
+        description: 'Hand-finished pastel blush cotton knit cardigan with delicate bow buttons. Breathable, zero-itch weave specially crafted for sensitive baby skin.',
+        stock: { '0-6M': 5, '6-12M': 4, '1-2Y': 2, '2-4Y': 6, '4-5Y': 3 }
+      },
+      {
+        id: 'WND-02',
+        title: 'Cozy Knit Co-ord Set',
+        category: 'Daily',
+        gender: 'Unisex',
+        fabric: 'Organic Muslin & Cotton Blend',
+        price: 2499,
+        mrp: 2999,
+        rating: 4.8,
+        reviewsCount: 62,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.knitCoord,
+        gallery: [IMG.knitCoord, IMG.cardiganPink, IMG.muslinOnesie],
+        description: 'Two-piece oatmeal rib-knit sweater and relaxed pant set. Elasticated soft-roll waistband ensures gentle comfort during tummy time and play.',
+        stock: { '0-6M': 4, '6-12M': 6, '1-2Y': 5, '2-4Y': 2, '4-5Y': 4 }
+      },
+      {
+        id: 'WND-03',
+        title: 'Hugs Berry Knit Romper',
+        category: 'Festive',
+        gender: 'Girl',
+        fabric: '100% Combed Mulmul Cotton',
+        price: 1899,
+        mrp: 2299,
+        rating: 5.0,
+        reviewsCount: 39,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.romperRed,
+        gallery: [IMG.romperRed, IMG.floralSet, IMG.twirlRomper],
+        description: 'Rich berry-toned celebration romper with wooden coconut buttons and easy diaper-change snap closures.',
+        stock: { '0-6M': 3, '6-12M': 2, '1-2Y': 7, '2-4Y': 4, '4-5Y': 1 }
+      },
+      {
+        id: 'WND-04',
+        title: 'Rory Pastel Romp Set',
+        category: 'Casuals',
+        gender: 'Boy',
+        fabric: '100% GOTS Organic Cotton',
+        price: 2599,
+        mrp: 3199,
+        rating: 4.9,
+        reviewsCount: 54,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.rompSet,
+        gallery: [IMG.rompSet, IMG.denimOveralls, IMG.knitCoord],
+        description: 'Smart-casual cloud-blue collared bodysuit paired with soft woven suspender shorts for effortless family outings.',
+        stock: { '0-6M': 2, '6-12M': 5, '1-2Y': 4, '2-4Y': 5, '4-5Y': 3 }
+      },
+      {
+        id: 'WND-05',
+        title: 'Twirl Cloud Romper',
+        category: 'Daily',
+        gender: 'Unisex',
+        fabric: 'Bamboo Cotton Terry',
+        price: 1799,
+        mrp: 2199,
+        rating: 4.7,
+        reviewsCount: 31,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.twirlRomper,
+        gallery: [IMG.twirlRomper, IMG.muslinOnesie, IMG.rompSet],
+        description: 'Ultra-lightweight bamboo-cotton blend romper designed for all-day Indian summer breathability and nap-time softness.',
+        stock: { '0-6M': 8, '6-12M': 6, '1-2Y': 5, '2-4Y': 3, '4-5Y': 2 }
+      },
+      {
+        id: 'WND-06',
+        title: 'Maris Lavender Knit Set',
+        category: 'Dresses',
+        gender: 'Girl',
+        fabric: '100% Soft Pima Cotton',
+        price: 2299,
+        mrp: 2799,
+        rating: 4.9,
+        reviewsCount: 44,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.marisSet,
+        gallery: [IMG.marisSet, IMG.floralSet, IMG.cardiganPink],
+        description: 'Signature Wonderling lavender knit top and ruffled bloomer skirt set dyed with 100% AZO-free botanical pigments.',
+        stock: { '0-6M': 3, '6-12M': 4, '1-2Y': 6, '2-4Y': 4, '4-5Y': 2 }
+      },
+      {
+        id: 'WND-07',
+        title: 'Ada Blossom Floral Set',
+        category: 'Dresses',
+        gender: 'Girl',
+        fabric: 'Hand-Block Printed Cotton',
+        price: 2599,
+        mrp: 3099,
+        rating: 4.8,
+        reviewsCount: 27,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.floralSet,
+        gallery: [IMG.floralSet, IMG.marisSet, IMG.traditionalGirl],
+        description: 'Artisanal floral print pinafore dress with matching cotton bloomers and soft inner mulmul lining.',
+        stock: { '0-6M': 2, '6-12M': 3, '1-2Y': 5, '2-4Y': 5, '4-5Y': 4 }
+      },
+      {
+        id: 'WND-08',
+        title: 'Lark Cream Knit Cardigan',
+        category: 'Casuals',
+        gender: 'Unisex',
+        fabric: '100% Organic Cotton',
+        price: 1599,
+        mrp: 1999,
+        rating: 4.9,
+        reviewsCount: 51,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.larkCardigan,
+        gallery: [IMG.larkCardigan, IMG.knitCoord, IMG.cardiganPink],
+        description: 'Versatile warm-ivory button-down cardigan that layers effortlessly over tees, dresses, and onesies.',
+        stock: { '0-6M': 6, '6-12M': 5, '1-2Y': 4, '2-4Y': 3, '4-5Y': 5 }
+      },
+      {
+        id: 'WND-09',
+        title: 'Rainbow Stripe Cotton Tee',
+        category: 'Daily',
+        gender: 'Unisex',
+        fabric: '100% Single-Jersey Cotton',
+        price: 1599,
+        mrp: 1899,
+        rating: 5.0,
+        reviewsCount: 89,
+        isNewArrival: false,
+        isBestseller: true,
+        image: IMG.rainbowTee,
+        gallery: [IMG.rainbowTee, IMG.joggers, IMG.twirlRomper],
+        description: 'Moms’ #1 everyday favorite! Yarn-dyed pastel stripes that stay vibrant wash after wash with tagless neck comfort.',
+        stock: { '0-6M': 7, '6-12M': 8, '1-2Y': 6, '2-4Y': 9, '4-5Y': 5 }
+      },
+      {
+        id: 'WND-10',
+        title: 'Little Dino Zip Hoodie',
+        category: 'Casuals',
+        gender: 'Boy',
+        fabric: '100% French Terry Cotton',
+        price: 2499,
+        mrp: 2899,
+        rating: 5.0,
+        reviewsCount: 76,
+        isNewArrival: false,
+        isBestseller: true,
+        image: IMG.dinoHoodie,
+        gallery: [IMG.dinoHoodie, IMG.joggers, IMG.denimOveralls],
+        description: 'Playful emerald hoodie featuring soft 3D felt dino spikes on the hood and chin-guard zipper protection.',
+        stock: { '0-6M': 2, '6-12M': 4, '1-2Y': 5, '2-4Y': 6, '4-5Y': 4 }
+      },
+      {
+        id: 'WND-11',
+        title: 'Cloud-Soft Comfy Joggers',
+        category: 'Daily',
+        gender: 'Unisex',
+        fabric: 'Brushed Organic Fleece',
+        price: 1899,
+        mrp: 2299,
+        rating: 4.9,
+        reviewsCount: 64,
+        isNewArrival: false,
+        isBestseller: true,
+        image: IMG.joggers,
+        gallery: [IMG.joggers, IMG.rainbowTee, IMG.dinoHoodie],
+        description: 'Feather-soft everyday joggers with non-pinch drawstring waist and stretchy ankle cuffs for active toddlers.',
+        stock: { '0-6M': 5, '6-12M': 7, '1-2Y': 8, '2-4Y': 6, '4-5Y': 5 }
+      },
+      {
+        id: 'WND-12',
+        title: 'Sunshine Silk Kurta Set',
+        category: 'Festive',
+        gender: 'Boy',
+        fabric: 'Chanderi Silk with Cotton Lining',
+        price: 2399,
+        mrp: 2899,
+        rating: 4.9,
+        reviewsCount: 41,
+        isNewArrival: false,
+        isBestseller: false,
+        image: IMG.festiveBoy,
+        gallery: [IMG.festiveBoy, IMG.traditionalGirl, IMG.rompSet],
+        description: 'Festive marigold-yellow kurta and breathable cotton pajama set—fully lined in soft mulmul so kids stay happy all celebration long.',
+        stock: { '0-6M': 3, '6-12M': 4, '1-2Y': 5, '2-4Y': 4, '4-5Y': 2 }
+      },
+      {
+        id: 'WND-13',
+        title: 'Emerald Zari Lehenga Choli',
+        category: 'Traditional',
+        gender: 'Girl',
+        fabric: 'Handloom Cotton Silk',
+        price: 2599,
+        mrp: 3299,
+        rating: 5.0,
+        reviewsCount: 53,
+        isNewArrival: false,
+        isBestseller: false,
+        image: IMG.traditionalGirl,
+        gallery: [IMG.traditionalGirl, IMG.floralSet, IMG.festiveBoy],
+        description: 'Traditional emerald festive lehenga with soft elasticated waist and featherlight net dupatta.',
+        stock: { '0-6M': 1, '6-12M': 3, '1-2Y': 4, '2-4Y': 5, '4-5Y': 3 }
+      },
+      {
+        id: 'WND-14',
+        title: 'Starlight Tulle Party Gown',
+        category: 'Party',
+        gender: 'Girl',
+        fabric: 'Soft Tulle & 100% Cotton Lining',
+        price: 2599,
+        mrp: 3399,
+        rating: 4.9,
+        reviewsCount: 47,
+        isNewArrival: false,
+        isBestseller: false,
+        image: IMG.partyDress,
+        gallery: [IMG.partyDress, IMG.marisSet, IMG.floralSet],
+        description: 'Birthday-ready pastel shimmer party dress with triple-layered cloud tulle and zero-scratch satin seams.',
+        stock: { '0-6M': 2, '6-12M': 3, '1-2Y': 4, '2-4Y': 3, '4-5Y': 2 }
+      },
+      {
+        id: 'WND-15',
+        title: 'Newborn Muslin Kimono Pack',
+        category: 'Daily',
+        gender: 'Unisex',
+        fabric: 'Triple-Layer Organic Muslin',
+        price: 1199,
+        mrp: 1499,
+        rating: 4.9,
+        reviewsCount: 92,
+        isNewArrival: false,
+        isBestseller: false,
+        image: IMG.muslinOnesie,
+        gallery: [IMG.muslinOnesie, IMG.twirlRomper, IMG.knitCoord],
+        description: 'Side-tie kimono bodysuit gentle on healing newborn navels. Gets softer with every wash.',
+        stock: { '0-6M': 10, '6-12M': 6, '1-2Y': 3, '2-4Y': 0, '4-5Y': 0 }
+      },
+      {
+        id: 'WND-16',
+        title: 'Playdate Soft Denim Dungaree',
+        category: 'Party',
+        gender: 'Boy',
+        fabric: 'Featherweight Tencel Denim',
+        price: 2199,
+        mrp: 2699,
+        rating: 4.8,
+        reviewsCount: 35,
+        isNewArrival: false,
+        isBestseller: false,
+        image: IMG.denimOveralls,
+        gallery: [IMG.denimOveralls, IMG.rompSet, IMG.dinoHoodie],
+        description: 'Ultra-soft Tencel denim dungaree paired with a striped organic cotton tee—built for crawling, climbing, and birthday parties.',
+        stock: { '0-6M': 2, '6-12M': 4, '1-2Y': 5, '2-4Y': 4, '4-5Y': 3 }
+      }
+    ];
+
+    const INITIAL_ORDERS = [
+      {
+        id: 'WND-1005',
+        date: '2026-12-03 10:15 AM',
+        customerName: 'Meera Nair',
+        phone: '+91 98450 11223',
+        email: 'meera.nair@example.com',
+        deliveryType: 'Home Delivery',
+        address: 'Flat 402, Palm Meadows, Indiranagar, Bengaluru - 560038',
+        paymentMethod: 'UPI (GPay)',
+        status: 'New Order',
+        items: [
+          { productId: 'WND-01', title: 'Heart Bow Knit Cardigan', size: '1-2Y', qty: 1, price: 1599, image: IMG.cardiganPink },
+          { productId: 'WND-09', title: 'Rainbow Stripe Cotton Tee', size: '1-2Y', qty: 1, price: 1599, image: IMG.rainbowTee }
+        ],
+        subtotal: 3198,
+        discount: 320,
+        gst: 144,
+        total: 3022,
+        exchangeRequest: null
+      },
+      {
+        id: 'WND-1004',
+        date: '2026-12-02 06:40 PM',
+        customerName: 'Rohan Deshmukh',
+        phone: '+91 98201 55443',
+        email: 'rohan.d@example.com',
+        deliveryType: 'Store Pickup',
+        address: 'Wonderling Flagship Boutique, Linking Road, Mumbai',
+        paymentMethod: 'Card',
+        status: 'Packing',
+        items: [
+          { productId: 'WND-12', title: 'Sunshine Silk Kurta Set', size: '2-4Y', qty: 1, price: 2399, image: IMG.festiveBoy }
+        ],
+        subtotal: 2399,
+        discount: 0,
+        gst: 288,
+        total: 2687,
+        exchangeRequest: null
+      },
+      {
+        id: 'WND-1003',
+        date: '2026-12-01 02:20 PM',
+        customerName: 'Ananya Sharma',
+        phone: '+91 99102 77889',
+        email: 'ananya.s@example.com',
+        deliveryType: 'Home Delivery',
+        address: 'B-18, Green Park Extension, New Delhi - 110016',
+        paymentMethod: 'UPI (PhonePe)',
+        status: 'Shipped',
+        trackingId: 'SHPRKT-8849201',
+        items: [
+          { productId: 'WND-06', title: 'Maris Lavender Knit Set', size: '6-12M', qty: 1, price: 2299, image: IMG.marisSet }
+        ],
+        subtotal: 2299,
+        discount: 0,
+        gst: 276,
+        total: 2575,
+        exchangeRequest: null
+      },
+      {
+        id: 'WND-1002',
+        date: '2026-11-28 11:05 AM',
+        customerName: 'Priya Subramanian',
+        phone: '+91 97909 33221',
+        email: 'priya.sub@example.com',
+        deliveryType: 'Home Delivery',
+        address: '24, Boat Club Road, Chennai - 600028',
+        paymentMethod: 'UPI (GPay)',
+        status: 'Delivered',
+        items: [
+          { productId: 'WND-03', title: 'Hugs Berry Knit Romper', size: '6-12M', qty: 1, price: 1899, image: IMG.romperRed }
+        ],
+        subtotal: 1899,
+        discount: 190,
+        gst: 205,
+        total: 1914,
+        exchangeRequest: {
+          status: 'Pending',
+          itemIndex: 0,
+          fromSize: '6-12M',
+          toSize: '1-2Y',
+          reason: 'Gift for nephew—need one size bigger for comfort',
+          requestedAt: '2026-12-03 09:30 AM'
+        }
+      },
+      {
+        id: 'WND-1001',
+        date: '2026-11-25 04:50 PM',
+        customerName: 'Kavita Joshi',
+        phone: '+91 98230 99887',
+        email: 'kavita.j@example.com',
+        deliveryType: 'Store Pickup',
+        address: 'Wonderling Flagship Boutique, Koregaon Park, Pune',
+        paymentMethod: 'Cash on Delivery',
+        status: 'Delivered',
+        items: [
+          { productId: 'WND-14', title: 'Starlight Tulle Party Gown', size: '2-4Y', qty: 1, price: 2599, image: IMG.partyDress }
+        ],
+        subtotal: 2599,
+        discount: 0,
+        gst: 312,
+        total: 2911,
+        exchangeRequest: null
+      }
+    ];
+
+    const INITIAL_COUPONS = [
+      { code: 'WONDER10', discountPercent: 10, minOrder: 999, active: true, label: '10% Off First Boutique Order' },
+      { code: 'BABY15', discountPercent: 15, minOrder: 2499, active: true, label: '15% Off Orders Above Rs. 2,499' }
+    ];
+
+    // Load or initialize persistent state
+    function loadState() {
+      try {
+        const saved = localStorage.getItem('wonderling_state_v1');
+        if (saved) return JSON.parse(saved);
+      } catch (e) { console.error(e); }
+      return {
+        products: INITIAL_PRODUCTS,
+        orders: INITIAL_ORDERS,
+        coupons: INITIAL_COUPONS,
+        cart: [
+          { productId: 'WND-01', size: '1-2Y', qty: 1 }
+        ],
+        wishlist: ['WND-03', 'WND-06'],
+        appliedCoupon: null,
+        ownerAuthenticated: false
+      };
+    }
+
+    let state = {
+      ...loadState(),
+      view: 'home', // 'home' | 'shop' | 'about' | 'contact' | 'admin'
+      adminTab: 'orders', // 'orders' | 'inventory' | 'exchanges' | 'analytics'
+      orderFilter: 'All',
+      filters: {
+        age: 'All',
+        category: 'All',
+        gender: 'All',
+        maxPrice: 3000,
+        search: '',
+        sort: 'featured'
+      },
+      newArrivalsPage: 0,
+      selectedProductId: null,
+      selectedSize: '1-2Y',
+      activeGalleryIndex: 0,
+      pincodeInput: '400050',
+      pincodeMessage: 'Fast Delivery by Sat, Dec 5 • Free Store Pickup Available Today!',
+      isCartOpen: false,
+      isWishlistOpen: false,
+      isOrdersModalOpen: false,
+      isSizeChartOpen: false,
+      isCheckoutOpen: false,
+      checkoutStep: 1,
+      checkoutForm: {
+        name: 'Aarav Patel',
+        phone: '+91 98765 43210',
+        email: 'aarav.patel@example.com',
+        deliveryType: 'Home Delivery',
+        address: '12, Rose Villa, Bandra West, Mumbai - 400050',
+        paymentMethod: 'UPI (GPay / PhonePe)'
+      },
+      lastPlacedOrder: null,
+      exchangeModalOrderId: null,
+      exchangeTargetSize: '2-4Y',
+      exchangeReason: 'Need next size up for better fit',
+      packingSlipOrderId: null,
+      newProductModalOpen: false,
+      searchDropdownOpen: false
+    };
+
+    function saveState() {
+      try {
+        localStorage.setItem('wonderling_state_v1', JSON.stringify({
+          products: state.products,
+          orders: state.orders,
+          coupons: state.coupons,
+          cart: state.cart,
+          wishlist: state.wishlist,
+          appliedCoupon: state.appliedCoupon,
+          ownerAuthenticated: state.ownerAuthenticated
+        }));
+      } catch (e) { console.error(e); }
+    }
+
+    function formatINR(num) {
+      return 'Rs. ' + Number(num).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-slate-900 text-white' : type === 'purple' ? 'bg-purple-600 text-white' : 'bg-rose-600 text-white';
+      el.className = `${bg} px-4 py-3 rounded-2xl shadow-xl text-sm font-medium flex items-center gap-2.5 pointer-events-auto transform transition-all duration-300 translate-y-2 opacity-0`;
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${message}</span>`;
+      container.appendChild(el);
+      requestAnimationFrame(() => {
+        el.classList.remove('translate-y-2', 'opacity-0');
+      });
+      setTimeout(() => {
+        el.classList.add('translate-y-2', 'opacity-0');
+        setTimeout(() => el.remove(), 300);
+      }, 2800);
+    }
+
+    /*************************************************************************
+     * STOREFRONT & ADMIN ACTIONS
+     *************************************************************************/
+    function navigate(view, filterOverrides = null) {
+      state.view = view;
+      state.searchDropdownOpen = false;
+      if (filterOverrides) {
+        state.filters = {
+          age: 'All',
+          category: 'All',
+          gender: 'All',
+          maxPrice: 3000,
+          search: '',
+          sort: 'featured',
+          ...filterOverrides
+        };
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      render();
+    }
+
+    function toggleWishlist(productId, e) {
+      if (e) e.stopPropagation();
+      const exists = state.wishlist.includes(productId);
+      if (exists) {
+        state.wishlist = state.wishlist.filter(id => id !== productId);
+        showToast('Removed from Wishlist');
+      } else {
+        state.wishlist.push(productId);
+        showToast('Saved to Wonderling Wishlist ♥', 'purple');
+      }
+      saveState();
+      render();
+    }
+
+    function addToCart(productId, size = null, qty = 1, openDrawer = true, e = null) {
+      if (e) e.stopPropagation();
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+
+      // Pick first available size if not specified
+      let chosenSize = size;
+      if (!chosenSize) {
+        chosenSize = AGES.find(a => (prod.stock[a] || 0) > 0) || '1-2Y';
+      }
+
+      const available = prod.stock[chosenSize] || 0;
+      const existing = state.cart.find(c => c.productId === productId && c.size === chosenSize);
+      const currentQty = existing ? existing.qty : 0;
+
+      if (available <= currentQty) {
+        showToast(`Sorry! Only ${available} piece(s) available in size ${chosenSize}.`, 'error');
+        return;
+      }
+
+      if (existing) {
+        existing.qty += qty;
+      } else {
+        state.cart.push({ productId, size: chosenSize, qty });
+      }
+
+      saveState();
+      showToast(`Added ${prod.title} (${chosenSize}) to bag!`, 'purple');
+      if (openDrawer) {
+        state.selectedProductId = null;
+        state.isCartOpen = true;
+      }
+      render();
+    }
+
+    function updateCartQty(productId, size, delta) {
+      const idx = state.cart.findIndex(c => c.productId === productId && c.size === size);
+      if (idx === -1) return;
+      const prod = state.products.find(p => p.id === productId);
+      const maxStock = prod ? (prod.stock[size] || 0) : 10;
+
+      const nextQty = state.cart[idx].qty + delta;
+      if (nextQty <= 0) {
+        state.cart.splice(idx, 1);
+      } else if (nextQty > maxStock) {
+        showToast(`Max available stock (${maxStock}) reached for ${size}`, 'error');
+        return;
+      } else {
+        state.cart[idx].qty = nextQty;
+      }
+      saveState();
+      render();
+    }
+
+    function getCartTotals() {
+      let subtotal = 0;
+      let gst = 0;
+      const detailedItems = state.cart.map(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (!prod) return null;
+        const lineTotal = prod.price * item.qty;
+        subtotal += lineTotal;
+        // Indian Apparel GST Slab: 5% up to Rs. 1000, 12% above Rs. 1000
+        const gstRate = prod.price > 1000 ? 0.12 : 0.05;
+        gst += Math.round(lineTotal * gstRate);
+        return { ...item, product: prod, lineTotal };
+      }).filter(Boolean);
+
+      let discount = 0;
+      if (state.appliedCoupon) {
+        const c = state.coupons.find(cp => cp.code === state.appliedCoupon && cp.active);
+        if (c && subtotal >= c.minOrder) {
+          discount = Math.round((subtotal * c.discountPercent) / 100);
+        }
+      }
+      const total = Math.max(0, subtotal - discount + gst);
+      return { detailedItems, subtotal, discount, gst, total };
+    }
+
+    function applyPromoCode(codeInput) {
+      const code = (codeInput || '').trim().toUpperCase();
+      const found = state.coupons.find(c => c.code === code && c.active);
+      const { subtotal } = getCartTotals();
+      if (!found) {
+        showToast('Invalid promo code. Try WONDER10', 'error');
+        return;
+      }
+      if (subtotal < found.minOrder) {
+        showToast(`Add items worth ${formatINR(found.minOrder)} to use ${code}`, 'error');
+        return;
+      }
+      state.appliedCoupon = code;
+      saveState();
+      showToast(`Coupon ${code} applied (${found.discountPercent}% OFF)!`, 'purple');
+      render();
+    }
+
+    function openProductDetail(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      state.selectedProductId = productId;
+      state.activeGalleryIndex = 0;
+      state.selectedSize = AGES.find(a => (prod.stock[a] || 0) > 0) || '1-2Y';
+      render();
+    }
+
+    function placeCustomerOrder() {
+      const { detailedItems, subtotal, discount, gst, total } = getCartTotals();
+      if (detailedItems.length === 0) return;
+
+      // Deduct stock in real time
+      detailedItems.forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId);
+        if (prod && prod.stock[item.size] !== undefined) {
+          prod.stock[item.size] = Math.max(0, prod.stock[item.size] - item.qty);
+        }
+      });
+
+      const nextNum = 1001 + state.orders.length;
+      const newOrder = {
+        id: `WND-${nextNum}`,
+        date: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' }),
+        customerName: state.checkoutForm.name || 'Guest Parent',
+        phone: state.checkoutForm.phone || '+91 98765 43210',
+        email: state.checkoutForm.email || 'parent@wonderling.in',
+        deliveryType: state.checkoutForm.deliveryType,
+        address: state.checkoutForm.deliveryType === 'Store Pickup'
+          ? 'Wonderling Flagship Boutique, Linking Road, Mumbai'
+          : state.checkoutForm.address,
+        paymentMethod: state.checkoutForm.paymentMethod,
+        status: 'New Order',
+        items: detailedItems.map(i => ({
+          productId: i.product.id,
+          title: i.product.title,
+          size: i.size,
+          qty: i.qty,
+          price: i.product.price,
+          image: i.product.image
+        })),
+        subtotal,
+        discount,
+        gst,
+        total,
+        exchangeRequest: null
+      };
+
+      state.orders.unshift(newOrder);
+      state.cart = [];
+      state.appliedCoupon = null;
+      state.lastPlacedOrder = newOrder;
+      state.checkoutStep = 3;
+      saveState();
+      showToast(`Order ${newOrder.id} confirmed! Synced to Owner Portal.`, 'purple');
+      render();
+    }
+
+    function submitExchangeRequest(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order || !order.items[0]) return;
+      order.exchangeRequest = {
+        status: 'Pending',
+        itemIndex: 0,
+        fromSize: order.items[0].size,
+        toSize: state.exchangeTargetSize,
+        reason: state.exchangeReason,
+        requestedAt: new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })
+      };
+      state.exchangeModalOrderId = null;
+      saveState();
+      showToast(`Size exchange requested for ${order.id}!`, 'purple');
+      render();
+    }
+
+    // Owner Portal Actions
+    function advanceOrderStatus(orderId, nextStatus) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+      order.status = nextStatus;
+      if (nextStatus === 'Shipped' && !order.trackingId) {
+        order.trackingId = 'SHPRKT-' + Math.floor(1000000 + Math.random() * 9000000);
+      }
+      saveState();
+      showToast(`Order ${orderId} marked as ${nextStatus}`);
+      render();
+    }
+
+    function adjustProductStock(productId, size, delta) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      prod.stock[size] = Math.max(0, (prod.stock[size] || 0) + delta);
+      saveState();
+      render();
+    }
+
+    function handleExchangeDecision(orderId, decision) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order || !order.exchangeRequest) return;
+      order.exchangeRequest.status = decision;
+      if (decision === 'Approved') {
+        const item = order.items[order.exchangeRequest.itemIndex];
+        const prod = state.products.find(p => p.id === item.productId);
+        if (prod) {
+          // Restock returned size and deduct new size
+          prod.stock[order.exchangeRequest.fromSize] = (prod.stock[order.exchangeRequest.fromSize] || 0) + item.qty;
+          prod.stock[order.exchangeRequest.toSize] = Math.max(0, (prod.stock[order.exchangeRequest.toSize] || 0) - item.qty);
+        }
+        item.size = order.exchangeRequest.toSize;
+        showToast(`Exchange approved! Stock updated (${order.exchangeRequest.fromSize} → ${order.exchangeRequest.toSize}).`, 'purple');
+      } else {
+        showToast(`Exchange request declined.`);
+      }
+      saveState();
+      render();
+    }
+
+    function addNewBoutiqueProduct(e) {
+      e.preventDefault();
+      const form = e.target;
+      const newProd = {
+        id: 'WND-' + String(state.products.length + 1).padStart(2, '0'),
+        title: form.title.value,
+        category: form.category.value,
+        gender: form.gender.value,
+        fabric: form.fabric.value || '100% Organic Cotton',
+        price: Number(form.price.value) || 1499,
+        mrp: Number(form.mrp.value) || 1899,
+        rating: 5.0,
+        reviewsCount: 1,
+        isNewArrival: true,
+        isBestseller: false,
+        image: IMG.cardiganPink,
+        gallery: [IMG.cardiganPink, IMG.knitCoord],
+        description: form.description.value || 'Soft breathable kids boutique outfit crafted with zero-itch seams.',
+        stock: {
+          '0-6M': Number(form.s0.value) || 0,
+          '6-12M': Number(form.s1.value) || 0,
+          '1-2Y': Number(form.s2.value) || 0,
+          '2-4Y': Number(form.s3.value) || 0,
+          '4-5Y': Number(form.s4.value) || 0,
+        }
+      };
+      state.products.unshift(newProd);
+      state.newProductModalOpen = false;
+      saveState();
+      showToast(`${newProd.title} published to Wonderling Storefront!`, 'purple');
+      render();
+    }
+
+    /*************************************************************************
+     * UI COMPONENTS (EXACT REPLICA ARCHITECTURE)
+     *************************************************************************/
+    function renderWonderlingLogo(darkBg = false) {
+      const letters = [
+        { char: 'W', color: darkBg ? '#FFFFFF' : '#7C3AED' },
+        { char: 'O', color: darkBg ? '#FDE68A' : '#F59E0B' },
+        { char: 'N', color: darkBg ? '#A7F3D0' : '#10B981' },
+        { char: 'D', color: darkBg ? '#FBCFE8' : '#EC4899' },
+        { char: 'E', color: darkBg ? '#BAE6FD' : '#3B82F6' },
+        { char: 'R', color: darkBg ? '#DDD6FE' : '#8B5CF6' },
+        { char: 'L', color: darkBg ? '#FDE68A' : '#F97316' },
+        { char: 'I', color: darkBg ? '#A7F3D0' : '#14B8A6' },
+        { char: 'N', color: darkBg ? '#FBCFE8' : '#EC4899' },
+        { char: 'G', color: darkBg ? '#FFFFFF' : '#7C3AED' },
+      ];
+      return `
+        <button onclick="navigate('home')" class="inline-flex items-center gap-0.5 font-display text-2xl sm:text-[26px] font-bold tracking-tight select-none focus:outline-none group">
+          ${letters.map(l => `<span style="color:${l.color}" class="inline-block transition-transform group-hover:-translate-y-0.5">${l.char}</span>`).join('')}
+        </button>
+      `;
+    }
+
+    function renderNavbar() {
+      const cartCount = state.cart.reduce((acc, i) => acc + i.qty, 0);
+      const newOrdersCount = state.orders.filter(o => o.status === 'New Order').length;
+      const searchTerm = state.filters.search.trim().toLowerCase();
+      const searchMatches = searchTerm
+        ? state.products.filter(p =>
+            p.title.toLowerCase().includes(searchTerm) ||
+            p.category.toLowerCase().includes(searchTerm) ||
+            p.fabric.toLowerCase().includes(searchTerm)
+          ).slice(0, 5)
+        : [];
+
+      return `
+        <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-purple-100/80">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+            <!-- Brand Wordmark -->
+            <div class="flex items-center gap-3">
+              ${renderWonderlingLogo(false)}
+              <span class="hidden xl:inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-purple-100 text-purple-700">
+                0–5 Years Boutique
+              </span>
+            </div>
+
+            <!-- Center Navigation Links -->
+            <nav class="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
+              <button onclick="navigate('home')" class="${state.view === 'home' ? 'text-purple-600 font-semibold' : 'hover:text-purple-600'} transition">Home</button>
+              <button onclick="navigate('shop', { age: 'All', category: 'All' })" class="${state.view === 'shop' && state.filters.category === 'All' ? 'text-purple-600 font-semibold' : 'hover:text-purple-600'} transition">Shop</button>
+              <button onclick="navigate('shop', { sort: 'newest' })" class="hover:text-purple-600 transition">New Arrivals</button>
+              <button onclick="navigate('about')" class="${state.view === 'about' ? 'text-purple-600 font-semibold' : 'hover:text-purple-600'} transition">About Us</button>
+              <button onclick="navigate('contact')" class="${state.view === 'contact' ? 'text-purple-600 font-semibold' : 'hover:text-purple-600'} transition">Contact</button>
+            </nav>
+
+            <!-- Right Utility Icons + Owner Portal Toggle -->
+            <div class="flex items-center gap-2 sm:gap-3">
+              <!-- Live Search Bar -->
+              <div class="relative hidden sm:block">
+                <div class="flex items-center bg-slate-100/90 focus-within:bg-white focus-within:ring-2 focus-within:ring-purple-400 rounded-full px-3.5 py-1.5 transition">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 mr-2"></i>
+                  <input
+                    type="text"
+                    value="${state.filters.search}"
+                    oninput="state.filters.search = this.value; state.searchDropdownOpen = true; render();"
+                    onfocus="state.searchDropdownOpen = true"
+                    placeholder="Search dresses, rompers..."
+                    class="bg-transparent text-xs sm:text-sm w-36 lg:w-48 focus:outline-none text-slate-700 placeholder:text-slate-400"
+                  />
+                  ${state.filters.search ? `<button onclick="state.filters.search=''; render();" class="text-slate-400 hover:text-slate-600"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>` : ''}
+                </div>
+                ${state.searchDropdownOpen && searchTerm ? `
+                  <div class="absolute right-0 mt-2 w-80 bg-white rounded-2xl shadow-2xl border border-purple-100 p-2 z-50">
+                    <div class="flex items-center justify-between px-3 py-1.5 text-[11px] font-semibold text-slate-400 uppercase">
+                      <span>Matching Outfits (${searchMatches.length})</span>
+                      <button onclick="state.searchDropdownOpen=false; render();" class="text-purple-600">Close</button>
+                    </div>
+                    ${searchMatches.length === 0 ? `<p class="text-xs text-slate-500 p-3">No outfits matched "${state.filters.search}".</p>` : searchMatches.map(p => `
+                      <div onclick="state.searchDropdownOpen=false; openProductDetail('${p.id}')" class="flex items-center gap-3 p-2 hover:bg-purple-50 rounded-xl cursor-pointer transition">
+                        <img src="${p.image}" alt="${p.title}" class="w-11 h-11 rounded-lg object-cover" />
+                        <div class="flex-1 min-w-0">
+                          <p class="text-xs font-semibold text-slate-800 truncate">${p.title}</p>
+                          <p class="text-[11px] text-slate-500">${p.category} • ${formatINR(p.price)}</p>
+                        </div>
+                      </div>
+                    `).join('')}
+                    <button onclick="navigate('shop')" class="w-full mt-1 py-2 text-center text-xs font-semibold text-purple-600 bg-purple-50 hover:bg-purple-100 rounded-xl transition">
+                      View All Results in Shop →
+                    </button>
+                  </div>
+                ` : ''}
+              </div>
+
+              <!-- Wishlist -->
+              <button onclick="state.isWishlistOpen = true; render();" title="Wishlist" class="relative p-2 rounded-full hover:bg-purple-50 text-slate-700 transition">
+                <i data-lucide="heart" class="w-5 h-5 ${state.wishlist.length ? 'text-rose-500 fill-rose-500' : ''}"></i>
+                ${state.wishlist.length > 0 ? `<span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-rose-500 text-white text-[10px] font-bold flex items-center justify-center">${state.wishlist.length}</span>` : ''}
+              </button>
+
+              <!-- Customer Account / My Orders -->
+              <button onclick="state.isOrdersModalOpen = true; render();" title="My Orders & Exchanges" class="relative p-2 rounded-full hover:bg-purple-50 text-slate-700 transition">
+                <i data-lucide="user" class="w-5 h-5"></i>
+              </button>
+
+              <!-- Shopping Bag -->
+              <button onclick="state.isCartOpen = true; render();" title="Shopping Bag" class="relative p-2 rounded-full hover:bg-purple-50 text-slate-700 transition">
+                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                <span class="absolute -top-0.5 -right-0.5 w-4 h-4 rounded-full bg-purple-600 text-white text-[10px] font-bold flex items-center justify-center">${cartCount}</span>
+              </button>
+
+              <!-- Owner Portal Switcher Pill -->
+              <button
+                onclick="navigate(state.view === 'admin' ? 'home' : 'admin')"
+                class="ml-1 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-semibold transition shadow-sm ${state.view === 'admin' ? 'bg-slate-900 text-white' : 'bg-purple-100 text-purple-700 hover:bg-purple-200'}"
+              >
+                <i data-lucide="${state.view === 'admin' ? 'store' : 'layout-dashboard'}" class="w-3.5 h-3.5"></i>
+                <span>${state.view === 'admin' ? 'Storefront' : 'Owner Portal'}</span>
+                ${newOrdersCount > 0 && state.view !== 'admin' ? `<span class="px-1.5 py-0.2 rounded-full bg-purple-600 text-white text-[10px]">${newOrdersCount}</span>` : ''}
+              </button>
+            </div>
+          </div>
+
+          <!-- Mobile Navigation Strip -->
+          <div class="flex md:hidden items-center justify-around border-t border-slate-100 py-2 px-3 text-xs font-medium text-slate-600 bg-white">
+            <button onclick="navigate('home')" class="${state.view === 'home' ? 'text-purple-600 font-bold' : ''}">Home</button>
+            <button onclick="navigate('shop')" class="${state.view === 'shop' ? 'text-purple-600 font-bold' : ''}">Shop (0–5Y)</button>
+            <button onclick="state.isOrdersModalOpen = true; render();">My Orders</button>
+            <button onclick="navigate('contact')" class="${state.view === 'contact' ? 'text-purple-600 font-bold' : ''}">Boutique</button>
+          </div>
+        </header>
+      `;
+    }
+
+    function renderHeroSection() {
+      return `
+        <section class="relative bg-[#E8DDF8] overflow-hidden pt-8 pb-20 sm:pt-12 sm:pb-28">
+          <!-- Floating Pastel Sparkle Doodles -->
+          <svg class="absolute top-8 left-8 w-8 h-8 text-purple-400/50 animate-float" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+          </svg>
+          <svg class="absolute bottom-24 left-1/3 w-6 h-6 text-amber-400/70 animate-float" style="animation-delay:1.2s" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2L14.4 9.6L22 12L14.4 14.4L12 22L9.6 14.4L2 12L9.6 9.6L12 2Z"/>
+          </svg>
+          <svg class="absolute top-12 right-1/3 w-7 h-7 text-pink-400/60 animate-float" style="animation-delay:0.6s" viewBox="0 0 24 24" fill="currentColor">
+            <circle cx="12" cy="12" r="5"/>
+          </svg>
+
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+              <!-- Left Column -->
+              <div class="lg:col-span-6 text-left">
+                <!-- Cute Pastel Rainbow Doodle Badge -->
+                <div class="inline-flex items-center gap-3 mb-4 bg-white/75 backdrop-blur-sm px-4 py-2 rounded-full shadow-sm border border-white">
+                  <svg class="w-8 h-5" viewBox="0 0 48 28" fill="none">
+                    <path d="M4 24C4 12.9543 12.9543 4 24 4C35.0457 4 44 12.9543 44 24" stroke="#F472B6" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M10 24C10 16.268 16.268 10 24 10C31.732 10 38 16.268 38 24" stroke="#FBBF24" stroke-width="4" stroke-linecap="round"/>
+                    <path d="M16 24C16 19.5817 19.5817 16 24 16C28.4183 16 32 19.5817 32 24" stroke="#34D399" stroke-width="4" stroke-linecap="round"/>
+                  </svg>
+                  <span class="text-xs font-bold tracking-wide uppercase text-purple-700">Wonderling Boutique • 0–5 Years</span>
+                </div>
+
+                <p class="font-display text-2xl sm:text-3xl font-semibold text-purple-900/80 mb-1">
+                  Soft &amp; Stylish
+                </p>
+                <h1 class="font-display text-4xl sm:text-6xl font-bold text-slate-900 tracking-tight leading-[1.08] mb-5">
+                  Baby Clothing
+                </h1>
+                <p class="text-slate-600 text-base sm:text-lg max-w-lg leading-relaxed mb-8">
+                  Soft, stylish, and comfortable clothing for babies and toddlers from 0 to 5 years—made for play, comfort, and everyday joy.
+                </p>
+
+                <div class="flex flex-wrap items-center gap-4">
+                  <button
+                    onclick="navigate('shop')"
+                    class="inline-flex items-center gap-2.5 bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold px-7 py-3.5 rounded-full shadow-lg shadow-purple-500/25 transition transform hover:-translate-y-0.5"
+                  >
+                    <span>Shop Now</span>
+                    <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                  </button>
+                  <button
+                    onclick="navigate('shop', { category: 'Festive' })"
+                    class="inline-flex items-center gap-2 bg-white/85 hover:bg-white text-slate-800 font-semibold px-6 py-3.5 rounded-full border border-purple-200 transition"
+                  >
+                    <span>Festive Edit</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Right Column: Cheerful Baby Fashion Showcase -->
+              <div class="lg:col-span-6 relative">
+                <div class="relative mx-auto max-w-md lg:max-w-lg">
+                  <!-- Soft Glow Blob Behind -->
+                  <div class="absolute -inset-4 bg-white/50 rounded-[2.5rem] rotate-2"></div>
+                  <div class="relative rounded-[2.25rem] overflow-hidden shadow-2xl border-4 border-white bg-purple-100">
+                    <img
+                      src="${IMG.heroBaby}"
+                      alt="Happy baby in soft pastel Wonderling outfit"
+                      class="w-full h-[340px] sm:h-[410px] object-cover"
+                    />
+                    <!-- Floating Organic Tag -->
+                    <div class="absolute bottom-4 left-4 right-4 bg-white/95 backdrop-blur-md rounded-2xl p-3.5 shadow-lg flex items-center justify-between">
+                      <div class="flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-lg">🌿</div>
+                        <div>
+                          <p class="text-xs font-bold text-slate-900">100% GOTS Organic Mulmul &amp; Knit</p>
+                          <p class="text-[11px] text-slate-500">AZO-free dyes • Tagless zero-itch comfort</p>
+                        </div>
+                      </div>
+                      <span class="px-2.5 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">0–5 Yrs</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Scalloped / Wavy SVG Bottom Edge (Exact Replica) -->
+          <div class="absolute bottom-0 left-0 right-0 w-full overflow-hidden leading-none">
+            <svg viewBox="0 0 1440 74" fill="none" xmlns="http://www.w3.org/2000/svg" class="w-full h-10 sm:h-14 preserve-3d">
+              <path d="M0 32C60 64 120 64 180 32C240 0 300 0 360 32C420 64 480 64 540 32C600 0 660 0 720 32C780 64 840 64 900 32C960 0 1020 0 1080 32C1140 64 1200 64 1260 32C1320 0 1380 0 1440 32V74H0V32Z" fill="#FFFFFF"/>
+            </svg>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderShopByAge() {
+      return `
+        <section class="py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-10">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Shop By Age</h2>
+            <p class="text-sm text-slate-500 mt-1">Tailored fits for every milestone from newborn cuddles to preschool adventures</p>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-6 sm:gap-8 justify-items-center">
+            ${AGE_CARDS.map(age => `
+              <button
+                onclick="navigate('shop', { age: '${age.id}' })"
+                class="group flex flex-col items-center text-center focus:outline-none"
+              >
+                <div
+                  style="background-color: ${age.bg}; border-color: ${age.ring};"
+                  class="w-24 h-24 sm:w-28 sm:h-28 rounded-full border-4 flex items-center justify-center shadow-sm group-hover:scale-105 group-hover:shadow-md transition-all duration-300 relative"
+                >
+                  <span class="text-4xl sm:text-5xl select-none">${age.emoji}</span>
+                  <span class="absolute -bottom-1 bg-white text-slate-800 text-[10px] font-bold px-2.5 py-0.5 rounded-full shadow border border-slate-100">
+                    ${age.id}
+                  </span>
+                </div>
+                <span class="mt-3 font-heading font-bold text-sm sm:text-base text-slate-900 group-hover:text-purple-600 transition">
+                  ${age.label}
+                </span>
+                <span class="text-xs text-slate-500">${age.sub}</span>
+              </button>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderShopByCategoryBento() {
+      return `
+        <section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-10">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Shop By Category</h2>
+            <p class="text-sm text-slate-500 mt-1">Curated wardrobes for playdates, naps, birthdays, and celebrations</p>
+          </div>
+
+          <!-- 2-Row Asymmetric Bento Grid Matching Reference Proportions -->
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-5">
+            <!-- Row 1, Card 1 (Wide 2-col span, #ECE6F8 Lavender) - CASUALS -->
+            <div
+              onclick="navigate('shop', { category: 'Casuals' })"
+              class="md:col-span-2 bg-[#ECE6F8] rounded-3xl p-6 sm:p-8 flex items-center justify-between overflow-hidden cursor-pointer group hover:shadow-lg transition relative min-h-[230px]"
+            >
+              <div class="z-10 max-w-[55%]">
+                <span class="text-xs font-semibold text-purple-700 uppercase tracking-wider">Little Boys &amp; Girls</span>
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-5">CASUALS</h3>
+                <span class="inline-flex items-center gap-2 bg-[#7C3AED] group-hover:bg-[#6D28D9] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow transition">
+                  <span>Shop Now</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+              <img
+                src="${IMG.rompSet}"
+                alt="Casuals"
+                class="w-40 h-44 sm:w-48 sm:h-48 object-cover rounded-2xl shadow-md group-hover:scale-105 transition duration-300"
+              />
+            </div>
+
+            <!-- Row 1, Card 2 (1-col, #FEF3C7 Yellow) - FESTIVE -->
+            <div
+              onclick="navigate('shop', { category: 'Festive' })"
+              class="bg-[#FEF3C7] rounded-3xl p-6 flex flex-col justify-between overflow-hidden cursor-pointer group hover:shadow-lg transition min-h-[230px]"
+            >
+              <div>
+                <span class="text-xs font-semibold text-amber-700">Little Stars</span>
+                <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-0.5">FESTIVE</h3>
+              </div>
+              <div class="mt-3 flex justify-end">
+                <img
+                  src="${IMG.festiveBoy}"
+                  alt="Festive"
+                  class="w-32 h-32 object-cover rounded-2xl shadow-sm group-hover:scale-105 transition duration-300"
+                />
+              </div>
+            </div>
+
+            <!-- Row 1, Card 3 (1-col, #E0F2FE Ice Blue) - DAILY -->
+            <div
+              onclick="navigate('shop', { category: 'Daily' })"
+              class="bg-[#E0F2FE] rounded-3xl p-6 flex flex-col justify-between overflow-hidden cursor-pointer group hover:shadow-lg transition min-h-[230px]"
+            >
+              <div>
+                <span class="text-xs font-semibold text-sky-700">Kids Wear</span>
+                <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-0.5">DAILY</h3>
+              </div>
+              <div class="mt-3 flex justify-end">
+                <img
+                  src="${IMG.twirlRomper}"
+                  alt="Daily Wear"
+                  class="w-32 h-32 object-cover rounded-2xl shadow-sm group-hover:scale-105 transition duration-300"
+                />
+              </div>
+            </div>
+
+            <!-- Row 2, Card 4 (1-col, #D1FAE5 Mint) - TRADITIONAL -->
+            <div
+              onclick="navigate('shop', { category: 'Traditional' })"
+              class="bg-[#D1FAE5] rounded-3xl p-6 flex flex-col justify-between overflow-hidden cursor-pointer group hover:shadow-lg transition min-h-[230px]"
+            >
+              <div>
+                <span class="text-xs font-semibold text-emerald-700">Kids Wear</span>
+                <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-0.5">TRADITIONAL</h3>
+              </div>
+              <div class="mt-3 flex justify-end">
+                <img
+                  src="${IMG.traditionalGirl}"
+                  alt="Traditional"
+                  class="w-32 h-32 object-cover rounded-2xl shadow-sm group-hover:scale-105 transition duration-300"
+                />
+              </div>
+            </div>
+
+            <!-- Row 2, Card 5 (1-col, #FCE7F3 Pink) - DRESSES -->
+            <div
+              onclick="navigate('shop', { category: 'Dresses' })"
+              class="bg-[#FCE7F3] rounded-3xl p-6 flex flex-col justify-between overflow-hidden cursor-pointer group hover:shadow-lg transition min-h-[230px]"
+            >
+              <div>
+                <span class="text-xs font-semibold text-pink-700">Little Girls</span>
+                <h3 class="font-display text-2xl font-extrabold text-slate-900 mt-0.5">DRESSES</h3>
+              </div>
+              <div class="mt-3 flex justify-end">
+                <img
+                  src="${IMG.floralSet}"
+                  alt="Dresses"
+                  class="w-32 h-32 object-cover rounded-2xl shadow-sm group-hover:scale-105 transition duration-300"
+                />
+              </div>
+            </div>
+
+            <!-- Row 2, Card 6 (Wide 2-col span, #F3E8FF Lilac) - PARTY -->
+            <div
+              onclick="navigate('shop', { category: 'Party' })"
+              class="md:col-span-2 bg-[#F3E8FF] rounded-3xl p-6 sm:p-8 flex items-center justify-between overflow-hidden cursor-pointer group hover:shadow-lg transition relative min-h-[230px]"
+            >
+              <div class="z-10 max-w-[55%]">
+                <span class="text-xs font-semibold text-purple-700 uppercase tracking-wider">Little Girls &amp; Boys</span>
+                <h3 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 mt-1 mb-5">PARTY</h3>
+                <span class="inline-flex items-center gap-2 bg-[#7C3AED] group-hover:bg-[#6D28D9] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow transition">
+                  <span>Shop Now</span>
+                  <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+                </span>
+              </div>
+              <img
+                src="${IMG.partyDress}"
+                alt="Party"
+                class="w-40 h-44 sm:w-48 sm:h-48 object-cover rounded-2xl shadow-md group-hover:scale-105 transition duration-300"
+              />
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderWhyChooseWonderling() {
+      const pillars = [
+        {
+          title: 'Natural Fabrics',
+          sub: '100% GOTS organic cotton & mulmul',
+          bg: 'bg-emerald-50',
+          svg: `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none"><path d="M10 36C10 20 22 10 38 10C38 26 28 38 12 38" fill="#A7F3D0" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/><path d="M10 38L28 20" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        },
+        {
+          title: 'AZO Free Dyes',
+          sub: 'Non-toxic, baby-safe botanical colors',
+          bg: 'bg-sky-50',
+          svg: `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none"><path d="M18 10H30M21 10V18L13 34C12 36 13.5 38 16 38H32C34.5 38 36 36 35 34L27 18V10" fill="#BAE6FD" stroke="#0284C7" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+        },
+        {
+          title: 'Planet Friendly',
+          sub: 'Low-water sustainable boutique craft',
+          bg: 'bg-teal-50',
+          svg: `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="14" fill="#99F6E4" stroke="#0D9488" stroke-width="2.5"/><path d="M15 21C18 19 21 23 24 21C27 19 30 22 33 20M17 29C20 27 25 31 30 28" stroke="#0D9488" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        },
+        {
+          title: 'Recycled Sewing Thread',
+          sub: 'Zero-itch soft seams & eco spools',
+          bg: 'bg-pink-50',
+          svg: `<svg class="w-12 h-12" viewBox="0 0 48 48" fill="none"><rect x="16" y="14" width="16" height="20" rx="2" fill="#FBCFE8" stroke="#DB2777" stroke-width="2.5"/><path d="M13 14H35M13 34H35M16 20H32M16 24H32M16 28H32" stroke="#DB2777" stroke-width="2.5" stroke-linecap="round"/></svg>`
+        }
+      ];
+
+      return `
+        <section class="py-12 sm:py-16 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-10">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Why Choose Wonderling?</h2>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+            ${pillars.map(p => `
+              <div class="flex flex-col items-center text-center p-5 rounded-3xl bg-white border border-slate-100 shadow-sm hover:shadow-md transition">
+                <div class="w-16 h-16 rounded-2xl ${p.bg} flex items-center justify-center mb-3">
+                  ${p.svg}
+                </div>
+                <h3 class="font-heading font-bold text-sm sm:text-base text-slate-900">${p.title}</h3>
+                <p class="text-xs text-slate-500 mt-1">${p.sub}</p>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderProductCard(product) {
+      const isWished = state.wishlist.includes(product.id);
+      const totalStock = Object.values(product.stock).reduce((a, b) => a + b, 0);
+
+      return `
+        <div
+          onclick="openProductDetail('${product.id}')"
+          class="bg-white rounded-3xl p-3.5 border border-slate-100 shadow-sm hover:shadow-xl hover:border-purple-200 transition-all duration-300 cursor-pointer flex flex-col justify-between group"
+        >
+          <div>
+            <!-- Square Rounded Image Container -->
+            <div class="relative aspect-square rounded-2xl overflow-hidden bg-slate-50 card-zoom">
+              <img src="${product.image}" alt="${product.title}" class="w-full h-full object-cover" />
+              <!-- Wishlist Heart Top-Right -->
+              <button
+                onclick="toggleWishlist('${product.id}', event)"
+                aria-label="Toggle Wishlist"
+                class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full bg-white/90 backdrop-blur-sm shadow flex items-center justify-center hover:scale-110 transition"
+              >
+                <i data-lucide="heart" class="w-4 h-4 ${isWished ? 'text-rose-500 fill-rose-500' : 'text-slate-600'}"></i>
+              </button>
+              ${totalStock <= 5 && totalStock > 0 ? `
+                <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-amber-100/95 text-amber-800 text-[10px] font-bold">
+                  Few Left
+                </span>
+              ` : totalStock === 0 ? `
+                <span class="absolute bottom-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-slate-800 text-white text-[10px] font-bold">
+                  Sold Out
+                </span>
+              ` : ''}
+            </div>
+
+            <!-- Title & Age Pills -->
+            <div class="mt-3.5 px-1">
+              <div class="flex items-center justify-between text-[11px] text-slate-400 mb-0.5">
+                <span>${product.category} • ${product.gender}</span>
+                <span class="text-amber-500 font-semibold">★ ${product.rating}</span>
+              </div>
+              <h3 class="font-heading font-bold text-sm sm:text-[15px] text-slate-900 group-hover:text-purple-600 transition line-clamp-1">
+                ${product.title}
+              </h3>
+            </div>
+          </div>
+
+          <!-- Price + Circular Purple Quick-Add Bag Button -->
+          <div class="mt-3 px-1 flex items-center justify-between">
+            <div>
+              <p class="font-bold text-sm sm:text-base text-slate-900">${formatINR(product.price)}</p>
+              ${product.mrp > product.price ? `<p class="text-[11px] text-slate-400 line-through">${formatINR(product.mrp)}</p>` : ''}
+            </div>
+            <button
+              onclick="addToCart('${product.id}', null, 1, true, event)"
+              title="Quick Add to Bag"
+              class="w-9 h-9 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white flex items-center justify-center shadow-md shadow-purple-500/20 hover:scale-105 transition"
+            >
+              <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderNewArrivalsSection() {
+      const arrivals = state.products.filter(p => p.isNewArrival);
+      const pageSize = 8;
+      const totalPages = Math.max(1, Math.ceil(arrivals.length / pageSize));
+      const page = state.newArrivalsPage % totalPages;
+      const visible = arrivals.slice(page * pageSize, page * pageSize + pageSize);
+
+      return `
+        <section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="flex items-center justify-between mb-8">
+            <div>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">New Arrivals</h2>
+              <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Freshly stitched styles for 0–5 year olds</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                onclick="state.newArrivalsPage = (state.newArrivalsPage - 1 + ${totalPages}) % ${totalPages}; render();"
+                class="w-9 h-9 rounded-full border border-slate-200 hover:border-purple-400 text-slate-600 hover:text-purple-600 flex items-center justify-center transition"
+              >
+                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+              </button>
+              <button
+                onclick="state.newArrivalsPage = (state.newArrivalsPage + 1) % ${totalPages}; render();"
+                class="w-9 h-9 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white flex items-center justify-center shadow transition"
+              >
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-6">
+            ${visible.map(p => renderProductCard(p)).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderLovedByMomsBanner() {
+      const bestsellers = state.products.filter(p => p.isBestseller).slice(0, 3);
+      return `
+        <section class="py-10 sm:py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="bg-[#EFE8FA] rounded-[2rem] p-6 sm:p-10 lg:p-12 grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+            <!-- Left Copy -->
+            <div class="lg:col-span-4">
+              <span class="inline-block px-3 py-1 rounded-full bg-white text-purple-700 text-xs font-bold mb-3">
+                Parent Favorites
+              </span>
+              <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-3">
+                Loved by Moms
+              </h2>
+              <p class="text-sm text-slate-600 leading-relaxed mb-6">
+                Top-rated styles loved by parents and kids alike—5-star comfort guaranteed!
+              </p>
+              <button
+                onclick="navigate('shop', { sort: 'rating' })"
+                class="inline-flex items-center gap-2 bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs sm:text-sm font-semibold px-6 py-3 rounded-full shadow-md transition"
+              >
+                <span>Shop Bestsellers</span>
+                <i data-lucide="arrow-right" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Right 3 Mini White Cards -->
+            <div class="lg:col-span-8 grid grid-cols-1 sm:grid-cols-3 gap-4">
+              ${bestsellers.map(p => `
+                <div
+                  onclick="openProductDetail('${p.id}')"
+                  class="bg-white rounded-2xl p-3.5 shadow-sm hover:shadow-lg transition cursor-pointer group"
+                >
+                  <div class="aspect-square rounded-xl overflow-hidden bg-slate-50 mb-3">
+                    <img src="${p.image}" alt="${p.title}" class="w-full h-full object-cover group-hover:scale-105 transition duration-300" />
+                  </div>
+                  <div class="text-amber-400 text-xs tracking-wider mb-1">★★★★★</div>
+                  <h4 class="font-heading font-bold text-sm text-slate-900 truncate">${p.title}</h4>
+                  <p class="text-xs font-bold text-purple-700 mt-1">${formatINR(p.price)}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTestimonials() {
+      const reviews = [
+        {
+          quote: '“Absolutely love the quality! The rompers are so soft, and the colors stay vibrant even after multiple washes. My little one looks adorable.”',
+          name: 'Priya S.',
+          city: 'Bengaluru • Mom of 10M old',
+          avatar: 'PS',
+          bg: 'bg-purple-100 text-purple-700'
+        },
+        {
+          quote: '“The sizing guide was perfect. Shipping was super fast, received it in 2 days. The packaging was also very cute and sustainable.”',
+          name: 'Rahul M.',
+          city: 'Mumbai • Dad of 2Y toddler',
+          avatar: 'RM',
+          bg: 'bg-amber-100 text-amber-700'
+        },
+        {
+          quote: '“Finally found trendy clothes for my 3-year-old that are comfortable. Wonderling is our go-to for birthday outfits now!”',
+          name: 'Anita K.',
+          city: 'Delhi • Mom of 3Y girl',
+          avatar: 'AK',
+          bg: 'bg-pink-100 text-pink-700'
+        }
+      ];
+
+      return `
+        <section class="py-12 sm:py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div class="text-center mb-10">
+            <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">Happy Parents Say About Us</h2>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            ${reviews.map(r => `
+              <div class="bg-white rounded-3xl p-7 border border-purple-100/80 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+                <div>
+                  <div class="text-3xl font-display text-purple-300 leading-none mb-3">“</div>
+                  <p class="text-sm text-slate-600 leading-relaxed mb-6">${r.quote}</p>
+                </div>
+                <div class="flex items-center gap-3 pt-4 border-t border-slate-100">
+                  <div class="w-10 h-10 rounded-full ${r.bg} font-bold text-xs flex items-center justify-center">
+                    ${r.avatar}
+                  </div>
+                  <div>
+                    <p class="font-heading font-bold text-sm text-slate-900">${r.name}</p>
+                    <div class="flex items-center gap-2">
+                      <span class="text-amber-400 text-xs">★★★★★</span>
+                      <span class="text-[11px] text-slate-400">${r.city}</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderTrustBadgesAndFooter() {
+      const badges = [
+        { label: '100% Secure', sub: 'Encrypted UPI & Cards', bg: 'bg-pink-100 text-pink-600', icon: 'shield-check' },
+        { label: 'Easy Exchanges', sub: '7-day size swap guarantee', bg: 'bg-amber-100 text-amber-600', icon: 'refresh-cw' },
+        { label: 'Fast Delivery', sub: 'Pan-India & Same-Day Pickup', bg: 'bg-cyan-100 text-cyan-600', icon: 'truck' },
+        { label: 'Store Pickup', sub: 'Try & collect at Wonderling', bg: 'bg-purple-100 text-purple-600', icon: 'store' }
+      ];
+
+      return `
+        <!-- 4 Pastel Trust Badges Strip -->
+        <section class="py-10 border-t border-slate-100 bg-slate-50/50">
+          <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-6">
+            ${badges.map(b => `
+              <div class="flex items-center gap-3.5 justify-center md:justify-start">
+                <div class="w-12 h-12 rounded-full ${b.bg} flex items-center justify-center shrink-0">
+                  <i data-lucide="${b.icon}" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="font-heading font-bold text-sm text-slate-900">${b.label}</p>
+                  <p class="text-xs text-slate-500">${b.sub}</p>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <!-- Deep Navy Footer (#0F172A) -->
+        <footer class="bg-[#0F172A] text-white pt-14 pb-10">
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 pb-10 border-b border-slate-800">
+            <!-- Col 1: Brand Story -->
+            <div>
+              ${renderWonderlingLogo(true)}
+              <p class="text-slate-400 text-xs leading-relaxed mt-4">
+                Wonderling is a kids' clothing boutique crafting soft, stylish outfits for babies and toddlers from 0 to 5 years. Our designs focus on skin-friendly organic fabrics, comfortable fits, and playful details kids love.
+              </p>
+            </div>
+
+            <!-- Col 2: Company -->
+            <div>
+              <h4 class="font-heading font-bold text-sm uppercase tracking-wider text-white mb-4">Company</h4>
+              <ul class="space-y-2.5 text-xs text-slate-400">
+                <li><button onclick="navigate('home')" class="hover:text-white transition">Home</button></li>
+                <li><button onclick="navigate('shop')" class="hover:text-white transition">Shop All</button></li>
+                <li><button onclick="navigate('about')" class="hover:text-white transition">About Us</button></li>
+                <li><button onclick="navigate('shop', { sort: 'newest' })" class="hover:text-white transition">New Arrivals</button></li>
+                <li><button onclick="navigate('contact')" class="hover:text-white transition">Contact Us</button></li>
+              </ul>
+            </div>
+
+            <!-- Col 3: Shop -->
+            <div>
+              <h4 class="font-heading font-bold text-sm uppercase tracking-wider text-white mb-4">Shop (0–5 Years)</h4>
+              <ul class="space-y-2.5 text-xs text-slate-400">
+                <li><button onclick="navigate('shop', { gender: 'Boy' })" class="hover:text-white transition">Boys Clothing</button></li>
+                <li><button onclick="navigate('shop', { gender: 'Girl' })" class="hover:text-white transition">Girls Clothing</button></li>
+                <li><button onclick="navigate('shop', { age: '0-6M' })" class="hover:text-white transition">Newborn &amp; Baby Wear</button></li>
+                <li><button onclick="navigate('shop', { category: 'Party' })" class="hover:text-white transition">Party Wear</button></li>
+                <li><button onclick="navigate('shop', { category: 'Traditional' })" class="hover:text-white transition">Ethnic &amp; Festive Wear</button></li>
+              </ul>
+            </div>
+
+            <!-- Col 4: Contact Us -->
+            <div>
+              <h4 class="font-heading font-bold text-sm uppercase tracking-wider text-white mb-4">Contact Us</h4>
+              <ul class="space-y-3 text-xs text-slate-400">
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="phone" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>+91 98204 55120</span>
+                </li>
+                <li class="flex items-center gap-2.5">
+                  <i data-lucide="mail" class="w-4 h-4 text-purple-400 shrink-0"></i>
+                  <span>hello@wonderling.in</span>
+                </li>
+                <li class="flex items-start gap-2.5">
+                  <i data-lucide="map-pin" class="w-4 h-4 text-purple-400 shrink-0 mt-0.5"></i>
+                  <span>Wonderling Flagship Boutique, 14 Linking Road, Bandra West, Mumbai - 400050</span>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-500 gap-3">
+            <p>© 2026 Wonderling Kids Boutique. All rights reserved.</p>
+            <div class="flex items-center gap-4">
+              <span>Active Promo Code: <strong class="text-purple-400">WONDER10</strong></span>
+              <button onclick="navigate('admin')" class="text-slate-400 hover:text-white underline">Owner Admin Login</button>
+            </div>
+          </div>
+        </footer>
+      `;
+    }
+
+    /*************************************************************************
+     * SHOP CATALOG VIEW (AMAZON-STYLE MULTI-FACET FILTERS)
+     *************************************************************************/
+    function renderShopView() {
+      const { age, category, gender, maxPrice, search, sort } = state.filters;
+
+      let filtered = state.products.filter(p => {
+        if (age !== 'All' && (p.stock[age] || 0) <= 0) return false;
+        if (category !== 'All' && p.category !== category) return false;
+        if (gender !== 'All' && p.gender !== gender && p.gender !== 'Unisex') return false;
+        if (p.price > maxPrice) return false;
+        if (search.trim()) {
+          const q = search.toLowerCase();
+          if (!p.title.toLowerCase().includes(q) && !p.category.toLowerCase().includes(q) && !p.fabric.toLowerCase().includes(q)) {
+            return false;
+          }
+        }
+        return true;
+      });
+
+      if (sort === 'price-asc') filtered.sort((a, b) => a.price - b.price);
+      if (sort === 'price-desc') filtered.sort((a, b) => b.price - a.price);
+      if (sort === 'rating') filtered.sort((a, b) => b.rating - a.rating);
+      if (sort === 'newest') filtered.sort((a, b) => (b.isNewArrival ? 1 : 0) - (a.isNewArrival ? 1 : 0));
+
+      return `
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+          <!-- Breadcrumb & Header -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <button onclick="navigate('home')" class="hover:text-purple-600">Home</button>
+                <span>/</span>
+                <span class="text-slate-900 font-semibold">Shop Kids Wear (0–5 Years)</span>
+              </div>
+              <h1 class="font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                ${category !== 'All' ? category : 'All Boutique Outfits'}
+                ${age !== 'All' ? `• Age ${age}` : ''}
+              </h1>
+            </div>
+
+            <div class="flex items-center gap-3">
+              <span class="text-xs text-slate-500">Showing <strong>${filtered.length}</strong> outfits</span>
+              <select
+                onchange="state.filters.sort = this.value; render();"
+                class="text-xs sm:text-sm font-medium bg-white border border-slate-200 rounded-xl px-3.5 py-2 focus:outline-none focus:ring-2 focus:ring-purple-400"
+              >
+                <option value="featured" ${sort === 'featured' ? 'selected' : ''}>Sort: Featured</option>
+                <option value="newest" ${sort === 'newest' ? 'selected' : ''}>Newest Arrivals</option>
+                <option value="price-asc" ${sort === 'price-asc' ? 'selected' : ''}>Price: Low to High</option>
+                <option value="price-desc" ${sort === 'price-desc' ? 'selected' : ''}>Price: High to Low</option>
+                <option value="rating" ${sort === 'rating' ? 'selected' : ''}>Highest Rated</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-6">
+            <!-- Filter Sidebar -->
+            <aside class="lg:col-span-3 space-y-6">
+              <div class="bg-purple-50/60 rounded-3xl p-5 border border-purple-100">
+                <div class="flex items-center justify-between mb-4">
+                  <h3 class="font-heading font-bold text-sm text-slate-900">Filters</h3>
+                  <button
+                    onclick="navigate('shop', { age: 'All', category: 'All', gender: 'All', maxPrice: 3000, search: '' })"
+                    class="text-xs font-semibold text-purple-600 hover:underline"
+                  >
+                    Reset All
+                  </button>
+                </div>
+
+                <!-- Age Filter -->
+                <div class="mb-5">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Age / Size (0–5Y)</label>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${['All', ...AGES].map(a => `
+                      <button
+                        onclick="state.filters.age = '${a}'; render();"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${age === a ? 'bg-purple-600 text-white shadow-sm' : 'bg-white text-slate-700 hover:bg-purple-100'}"
+                      >
+                        ${a}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Category Filter -->
+                <div class="mb-5">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Category</label>
+                  <div class="space-y-1.5">
+                    ${['All', ...CATEGORIES].map(c => `
+                      <button
+                        onclick="state.filters.category = '${c}'; render();"
+                        class="w-full text-left px-3 py-1.5 rounded-xl text-xs font-medium flex items-center justify-between transition ${category === c ? 'bg-purple-600 text-white font-semibold' : 'text-slate-700 hover:bg-white'}"
+                      >
+                        <span>${c}</span>
+                        ${category === c ? '<span>✓</span>' : ''}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Gender Filter -->
+                <div class="mb-5">
+                  <label class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Gender</label>
+                  <div class="grid grid-cols-2 gap-1.5">
+                    ${['All', 'Boy', 'Girl', 'Unisex'].map(g => `
+                      <button
+                        onclick="state.filters.gender = '${g}'; render();"
+                        class="px-3 py-1.5 rounded-xl text-xs font-semibold transition ${gender === g ? 'bg-purple-600 text-white' : 'bg-white text-slate-700 hover:bg-purple-100'}"
+                      >
+                        ${g}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <!-- Max Price Slider -->
+                <div>
+                  <div class="flex justify-between text-xs font-bold text-slate-700 mb-1.5">
+                    <span>Max Price</span>
+                    <span class="text-purple-700">${formatINR(maxPrice)}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min="1000"
+                    max="3000"
+                    step="100"
+                    value="${maxPrice}"
+                    oninput="state.filters.maxPrice = Number(this.value); render();"
+                    class="w-full accent-purple-600 cursor-pointer"
+                  />
+                </div>
+              </div>
+            </aside>
+
+            <!-- Product Grid -->
+            <div class="lg:col-span-9">
+              ${filtered.length === 0 ? `
+                <div class="text-center py-16 bg-slate-50 rounded-3xl border border-dashed border-slate-200">
+                  <p class="font-display text-xl font-bold text-slate-800 mb-2">No outfits match these filters</p>
+                  <p class="text-xs text-slate-500 mb-5">Try selecting a different age group or resetting your filters.</p>
+                  <button onclick="navigate('shop')" class="px-5 py-2.5 rounded-full bg-purple-600 text-white text-xs font-semibold">Show All Outfits</button>
+                </div>
+              ` : `
+                <div class="grid grid-cols-2 md:grid-cols-3 gap-5">
+                  ${filtered.map(p => renderProductCard(p)).join('')}
+                </div>
+              `}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAboutOrContactView() {
+      if (state.view === 'about') {
+        return `
+          <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+            <div class="bg-[#EFE8FA] rounded-[2.5rem] p-8 sm:p-14 text-center mb-12">
+              <span class="px-3.5 py-1 rounded-full bg-white text-purple-700 text-xs font-bold">Our Boutique Story</span>
+              <h1 class="font-display text-3xl sm:text-5xl font-bold text-slate-900 mt-3 mb-4">Crafted for Little Wonders (0–5 Years)</h1>
+              <p class="text-slate-600 max-w-2xl mx-auto text-sm sm:text-base leading-relaxed">
+                Born out of a parent’s search for genuinely soft, breathable, and joyful Indian kids' wear, Wonderling blends GOTS-certified organic cottons, AZO-free botanical dyes, and playful silhouettes designed for real toddler movement.
+              </p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+              <div class="p-6 rounded-3xl border border-slate-100 shadow-sm">
+                <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Zero-Itch Seams</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Every frock, kurta, and romper features flat-locked seams and printed neck labels so sensitive newborn skin never gets irritated.</p>
+              </div>
+              <div class="p-6 rounded-3xl border border-slate-100 shadow-sm">
+                <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Physical + Online Sync</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">Visit our flagship boutique in Mumbai or order online with same-day store pickup and effortless 7-day size exchanges.</p>
+              </div>
+              <div class="p-6 rounded-3xl border border-slate-100 shadow-sm">
+                <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Small-Batch Tailoring</h3>
+                <p class="text-xs text-slate-600 leading-relaxed">We produce in mindful small batches using recycled sewing threads and plastic-free keepsake cloth bags.</p>
+              </div>
+            </div>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-10 items-center bg-white rounded-[2.5rem] p-8 sm:p-12 border border-purple-100 shadow-sm">
+            <div>
+              <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">Visit Our Flagship Shop</span>
+              <h1 class="font-display text-3xl font-bold text-slate-900 mt-3 mb-3">Wonderling Kids Boutique</h1>
+              <p class="text-sm text-slate-600 mb-6">Drop by to feel our organic fabrics in person or pick up your online order.</p>
+              <div class="space-y-4 text-sm text-slate-700">
+                <p><strong>Address:</strong> 14 Linking Road, Bandra West, Mumbai - 400050</p>
+                <p><strong>Store Hours:</strong> Mon – Sun, 10:30 AM – 8:30 PM</p>
+                <p><strong>WhatsApp &amp; Phone:</strong> +91 98204 55120</p>
+                <p><strong>Email:</strong> hello@wonderling.in</p>
+              </div>
+            </div>
+            <form onsubmit="event.preventDefault(); showToast('Message sent to Wonderling Boutique team!', 'purple'); this.reset();" class="bg-purple-50/70 p-6 rounded-3xl space-y-4">
+              <h3 class="font-heading font-bold text-lg text-slate-900">Send a Quick Inquiry</h3>
+              <input required type="text" placeholder="Parent's Name" class="w-full px-4 py-2.5 rounded-xl bg-white border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <input required type="tel" placeholder="Phone / WhatsApp Number" class="w-full px-4 py-2.5 rounded-xl bg-white border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400" />
+              <textarea required rows="3" placeholder="Ask about custom sizing, gift wrapping, or store availability..." class="w-full px-4 py-2.5 rounded-xl bg-white border border-purple-100 text-sm focus:outline-none focus:ring-2 focus:ring-purple-400"></textarea>
+              <button type="submit" class="w-full py-3 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow transition">Send Message</button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * AMAZON-GRADE PRODUCT DETAIL MODAL (PDP) + SIZE CHART
+     *************************************************************************/
+    function renderProductDetailModal() {
+      if (!state.selectedProductId) return '';
+      const prod = state.products.find(p => p.id === state.selectedProductId);
+      if (!prod) return '';
+
+      const activeImg = prod.gallery[state.activeGalleryIndex] || prod.image;
+      const sizeStock = prod.stock[state.selectedSize] || 0;
+      const isWished = state.wishlist.includes(prod.id);
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6 overflow-y-auto">
+          <div class="bg-white rounded-[2rem] max-w-4xl w-full overflow-hidden shadow-2xl border border-purple-100 my-auto relative animate-fadeIn">
+            <button
+              onclick="state.selectedProductId = null; render();"
+              class="absolute top-4 right-4 z-10 w-9 h-9 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center transition"
+            >
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+
+            <div class="grid grid-cols-1 md:grid-cols-12">
+              <!-- Left Gallery -->
+              <div class="md:col-span-6 bg-purple-50/40 p-5 sm:p-7 flex flex-col justify-between">
+                <div class="aspect-square rounded-2xl overflow-hidden bg-white shadow-sm mb-4">
+                  <img src="${activeImg}" alt="${prod.title}" class="w-full h-full object-cover" />
+                </div>
+                <div class="flex items-center gap-2.5">
+                  ${prod.gallery.map((imgUrl, idx) => `
+                    <button
+                      onclick="state.activeGalleryIndex = ${idx}; render();"
+                      class="w-16 h-16 rounded-xl overflow-hidden border-2 transition ${state.activeGalleryIndex === idx ? 'border-purple-600 scale-105' : 'border-transparent opacity-70 hover:opacity-100'}"
+                    >
+                      <img src="${imgUrl}" class="w-full h-full object-cover" />
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- Right Details -->
+              <div class="md:col-span-6 p-6 sm:p-8 flex flex-col justify-between max-h-[85vh] overflow-y-auto">
+                <div>
+                  <div class="flex items-center gap-2 text-xs font-semibold text-purple-700 mb-1">
+                    <span>${prod.category}</span>
+                    <span>•</span>
+                    <span>${prod.gender}</span>
+                    <span>•</span>
+                    <span class="text-amber-500">★ ${prod.rating} (${prod.reviewsCount} reviews)</span>
+                  </div>
+
+                  <h2 class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-2">${prod.title}</h2>
+
+                  <div class="flex items-baseline gap-3 mb-4">
+                    <span class="text-2xl font-extrabold text-slate-900">${formatINR(prod.price)}</span>
+                    <span class="text-sm text-slate-400 line-through">${formatINR(prod.mrp)}</span>
+                    <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-xs font-bold">
+                      ${Math.round(((prod.mrp - prod.price) / prod.mrp) * 100)}% OFF
+                    </span>
+                  </div>
+
+                  <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-5">${prod.description}</p>
+
+                  <!-- Fabric Badge -->
+                  <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 text-xs font-semibold mb-5">
+                    <span>🌿 Fabric: ${prod.fabric}</span>
+                  </div>
+
+                  <!-- Age / Size Selector -->
+                  <div class="mb-5">
+                    <div class="flex items-center justify-between mb-2">
+                      <span class="text-xs font-bold uppercase tracking-wider text-slate-700">Select Age / Size</span>
+                      <button
+                        onclick="state.isSizeChartOpen = true; render();"
+                        class="text-xs font-semibold text-purple-600 hover:underline flex items-center gap-1"
+                      >
+                        <i data-lucide="ruler" class="w-3.5 h-3.5"></i>
+                        <span>Size Guide (0–5Y)</span>
+                      </button>
+                    </div>
+                    <div class="grid grid-cols-5 gap-2">
+                      ${AGES.map(age => {
+                        const qty = prod.stock[age] || 0;
+                        const selected = state.selectedSize === age;
+                        return `
+                          <button
+                            onclick="state.selectedSize = '${age}'; render();"
+                            class="py-2.5 px-1 rounded-xl border text-center transition relative ${
+                              selected
+                                ? 'border-purple-600 bg-purple-600 text-white font-bold shadow-sm'
+                                : qty === 0
+                                  ? 'border-slate-200 bg-slate-50 text-slate-400 line-through'
+                                  : 'border-slate-200 hover:border-purple-400 text-slate-800 font-semibold'
+                            }"
+                          >
+                            <div class="text-xs">${age}</div>
+                          </button>
+                        `;
+                      }).join('')}
+                    </div>
+                    <p class="text-xs mt-2 font-medium ${sizeStock === 0 ? 'text-rose-600' : sizeStock <= 2 ? 'text-amber-600' : 'text-emerald-600'}">
+                      ${sizeStock === 0
+                        ? `Out of stock in ${state.selectedSize}`
+                        : sizeStock <= 2
+                          ? `⚡ Hurry! Only ${sizeStock} left in stock for ${state.selectedSize}`
+                          : `✓ In Stock (${sizeStock} ready to ship)`}
+                    </p>
+                  </div>
+
+                  <!-- Pincode & Store Pickup Checker -->
+                  <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-100 mb-6">
+                    <label class="block text-[11px] font-bold uppercase text-slate-500 mb-1.5">Delivery &amp; Store Pickup Check</label>
+                    <div class="flex gap-2">
+                      <input
+                        type="text"
+                        maxlength="6"
+                        value="${state.pincodeInput}"
+                        oninput="state.pincodeInput = this.value"
+                        placeholder="Enter 6-digit Pincode"
+                        class="flex-1 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium focus:outline-none focus:border-purple-400"
+                      />
+                      <button
+                        onclick="state.pincodeMessage = state.pincodeInput.length === 6 ? 'Express Delivery in 2–3 Days to ' + state.pincodeInput + ' • Free Store Pickup Ready!' : 'Please enter a valid 6-digit Indian pincode.'; render();"
+                        class="px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                      >
+                        Check
+                      </button>
+                    </div>
+                    <p class="text-[11px] text-emerald-700 font-medium mt-1.5">${state.pincodeMessage}</p>
+                  </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-3">
+                  <button
+                    ${sizeStock === 0 ? 'disabled' : ''}
+                    onclick="addToCart('${prod.id}', '${state.selectedSize}', 1, true)"
+                    class="flex-1 py-3.5 rounded-full font-semibold text-sm flex items-center justify-center gap-2 transition shadow-lg ${
+                      sizeStock === 0
+                        ? 'bg-slate-200 text-slate-400 cursor-not-allowed shadow-none'
+                        : 'bg-[#7C3AED] hover:bg-[#6D28D9] text-white shadow-purple-500/25'
+                    }"
+                  >
+                    <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+                    <span>Add to Bag</span>
+                  </button>
+                  <button
+                    onclick="toggleWishlist('${prod.id}')"
+                    class="w-12 h-12 rounded-full border border-slate-200 hover:border-rose-300 flex items-center justify-center transition"
+                  >
+                    <i data-lucide="heart" class="w-5 h-5 ${isWished ? 'text-rose-500 fill-rose-500' : 'text-slate-600'}"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSizeChartModal() {
+      if (!state.isSizeChartOpen) return '';
+      const rows = [
+        { age: '0–6 Months', height: '56 – 68 cm', chest: '41 – 45 cm', weight: '3.5 – 7.5 kg' },
+        { age: '6–12 Months', height: '68 – 76 cm', chest: '45 – 48 cm', weight: '7.5 – 10 kg' },
+        { age: '1–2 Years', height: '76 – 88 cm', chest: '48 – 51 cm', weight: '10 – 12.5 kg' },
+        { age: '2–4 Years', height: '88 – 104 cm', chest: '51 – 55 cm', weight: '12.5 – 16.5 kg' },
+        { age: '4–5 Years', height: '104 – 112 cm', chest: '55 – 58 cm', weight: '16.5 – 19.5 kg' }
+      ];
+      return `
+        <div class="fixed inset-0 z-[60] bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+          <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative">
+            <button onclick="state.isSizeChartOpen = false; render();" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+            <h3 class="font-display text-xl font-bold text-slate-900 mb-1">Wonderling Size Guide (0–5 Years)</h3>
+            <p class="text-xs text-slate-500 mb-4">Relaxed boutique fit. If your child is between sizes, we recommend sizing up.</p>
+            <div class="overflow-hidden rounded-2xl border border-purple-100">
+              <table class="w-full text-left text-xs">
+                <thead class="bg-purple-50 text-purple-900 font-bold">
+                  <tr>
+                    <th class="p-3">Age Bracket</th>
+                    <th class="p-3">Height</th>
+                    <th class="p-3">Chest</th>
+                    <th class="p-3">Weight</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                  ${rows.map(r => `
+                    <tr>
+                      <td class="p-3 font-bold text-slate-900">${r.age}</td>
+                      <td class="p-3 text-slate-600">${r.height}</td>
+                      <td class="p-3 text-slate-600">${r.chest}</td>
+                      <td class="p-3 text-slate-600">${r.weight}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * SLIDE-OUT CART DRAWER, WISHLIST DRAWER & MULTI-STEP CHECKOUT
+     *************************************************************************/
+    function renderCartDrawer() {
+      if (!state.isCartOpen) return '';
+      const { detailedItems, subtotal, discount, gst, total } = getCartTotals();
+      const freeShipThreshold = 1499;
+      const remainingForFreeShip = Math.max(0, freeShipThreshold - subtotal);
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex justify-end">
+          <div class="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl drawer-enter">
+            <!-- Header -->
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <i data-lucide="shopping-bag" class="w-5 h-5 text-purple-600"></i>
+                <h3 class="font-display text-xl font-bold text-slate-900">Your Shopping Bag</h3>
+              </div>
+              <button onclick="state.isCartOpen = false; render();" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Free Shipping Progress -->
+            <div class="px-5 py-2.5 bg-purple-50 text-xs font-medium text-purple-900">
+              ${remainingForFreeShip === 0
+                ? '🎉 You unlocked <strong>FREE Express Delivery</strong>!'
+                : `Add <strong>${formatINR(remainingForFreeShip)}</strong> more for FREE Express Delivery!`}
+            </div>
+
+            <!-- Cart Items -->
+            <div class="flex-1 overflow-y-auto p-5 space-y-4">
+              ${detailedItems.length === 0 ? `
+                <div class="text-center py-16">
+                  <div class="text-5xl mb-3">🛍️</div>
+                  <p class="font-display text-lg font-bold text-slate-800">Your Wonderling bag is empty</p>
+                  <p class="text-xs text-slate-500 mt-1 mb-5">Explore soft organic outfits for ages 0–5 years.</p>
+                  <button onclick="state.isCartOpen = false; navigate('shop');" class="px-6 py-2.5 rounded-full bg-purple-600 text-white text-xs font-semibold">Start Shopping</button>
+                </div>
+              ` : detailedItems.map(item => `
+                <div class="flex gap-3.5 p-3 rounded-2xl border border-slate-100 bg-white shadow-2xs">
+                  <img src="${item.product.image}" class="w-20 h-20 rounded-xl object-cover shrink-0" />
+                  <div class="flex-1 min-w-0">
+                    <h4 class="font-heading font-bold text-sm text-slate-900 truncate">${item.product.title}</h4>
+                    <p class="text-xs text-slate-500 mt-0.5">Size: <span class="font-semibold text-purple-700">${item.size}</span></p>
+                    <p class="text-sm font-bold text-slate-900 mt-1">${formatINR(item.lineTotal)}</p>
+                    <div class="flex items-center gap-2 mt-2">
+                      <button onclick="updateCartQty('${item.productId}', '${item.size}', -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-xs">−</button>
+                      <span class="text-xs font-bold w-5 text-center">${item.qty}</span>
+                      <button onclick="updateCartQty('${item.productId}', '${item.size}', 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 font-bold text-xs">+</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <!-- Footer Summary & Checkout Button -->
+            ${detailedItems.length > 0 ? `
+              <div class="p-5 border-t border-slate-100 bg-slate-50/70 space-y-3">
+                <!-- Coupon Input -->
+                <div class="flex gap-2">
+                  <input
+                    id="promo-input"
+                    type="text"
+                    value="${state.appliedCoupon || ''}"
+                    placeholder="Promo code (try WONDER10)"
+                    class="flex-1 px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-xs font-semibold uppercase focus:outline-none focus:border-purple-400"
+                  />
+                  <button
+                    onclick="applyPromoCode(document.getElementById('promo-input').value)"
+                    class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800"
+                  >
+                    Apply
+                  </button>
+                </div>
+
+                <div class="space-y-1 text-xs text-slate-600">
+                  <div class="flex justify-between"><span>Subtotal</span><span>${formatINR(subtotal)}</span></div>
+                  ${discount > 0 ? `<div class="flex justify-between text-emerald-600 font-semibold"><span>Discount (${state.appliedCoupon})</span><span>− ${formatINR(discount)}</span></div>` : ''}
+                  <div class="flex justify-between"><span>Estimated GST (5%/12%)</span><span>${formatINR(gst)}</span></div>
+                  <div class="flex justify-between text-base font-extrabold text-slate-900 pt-2 border-t border-slate-200">
+                    <span>Total Payable</span>
+                    <span>${formatINR(total)}</span>
+                  </div>
+                </div>
+
+                <button
+                  onclick="state.isCartOpen = false; state.isCheckoutOpen = true; state.checkoutStep = 1; render();"
+                  class="w-full py-3.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow-lg shadow-purple-500/25 transition"
+                >
+                  Proceed to Checkout →
+                </button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderWishlistDrawer() {
+      if (!state.isWishlistOpen) return '';
+      const wishedProducts = state.products.filter(p => state.wishlist.includes(p.id));
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex justify-end">
+          <div class="bg-white w-full max-w-md h-full flex flex-col justify-between shadow-2xl drawer-enter">
+            <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+              <h3 class="font-display text-xl font-bold text-slate-900">Saved Wishlist (${wishedProducts.length})</h3>
+              <button onclick="state.isWishlistOpen = false; render();" class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-5 space-y-3">
+              ${wishedProducts.length === 0 ? `<p class="text-center text-sm text-slate-500 py-16">No saved outfits yet. Tap the heart on any dress to save it!</p>` : wishedProducts.map(p => `
+                <div class="flex items-center gap-3.5 p-3 rounded-2xl border border-slate-100">
+                  <img src="${p.image}" class="w-16 h-16 rounded-xl object-cover" />
+                  <div class="flex-1 min-w-0">
+                    <h4 class="font-heading font-bold text-sm text-slate-900 truncate">${p.title}</h4>
+                    <p class="text-xs font-bold text-purple-700">${formatINR(p.price)}</p>
+                    <div class="flex gap-2 mt-2">
+                      <button onclick="state.isWishlistOpen=false; addToCart('${p.id}', null, 1, true);" class="px-3 py-1 rounded-full bg-purple-600 text-white text-[11px] font-semibold">Move to Bag</button>
+                      <button onclick="toggleWishlist('${p.id}')" class="px-3 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px]">Remove</button>
+                    </div>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderCheckoutModal() {
+      if (!state.isCheckoutOpen) return '';
+      const { total } = getCartTotals();
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div class="bg-white rounded-[2rem] max-w-xl w-full p-6 sm:p-8 shadow-2xl relative my-auto">
+            <button onclick="state.isCheckoutOpen = false; render();" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            ${state.checkoutStep === 1 ? `
+              <span class="text-xs font-bold uppercase text-purple-600">Step 1 of 2 • Delivery &amp; Pickup</span>
+              <h3 class="font-display text-2xl font-bold text-slate-900 mt-1 mb-5">Where should we send your order?</h3>
+
+              <div class="grid grid-cols-2 gap-3 mb-5">
+                ${['Home Delivery', 'Store Pickup'].map(mode => `
+                  <button
+                    type="button"
+                    onclick="state.checkoutForm.deliveryType = '${mode}'; render();"
+                    class="p-3.5 rounded-2xl border-2 text-left transition ${state.checkoutForm.deliveryType === mode ? 'border-purple-600 bg-purple-50/70' : 'border-slate-200'}"
+                  >
+                    <p class="font-heading font-bold text-sm text-slate-900">${mode}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${mode === 'Home Delivery' ? '2–3 Days Courier' : 'Free at Mumbai Boutique'}</p>
+                  </button>
+                `).join('')}
+              </div>
+
+              <div class="space-y-3.5">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Parent's Name</label>
+                    <input type="text" value="${state.checkoutForm.name}" oninput="state.checkoutForm.name = this.value" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Phone / WhatsApp</label>
+                    <input type="text" value="${state.checkoutForm.phone}" oninput="state.checkoutForm.phone = this.value" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm" />
+                  </div>
+                </div>
+                ${state.checkoutForm.deliveryType === 'Home Delivery' ? `
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Complete Delivery Address &amp; Pincode</label>
+                    <textarea rows="2" oninput="state.checkoutForm.address = this.value" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 text-sm">${state.checkoutForm.address}</textarea>
+                  </div>
+                ` : `
+                  <div class="p-3.5 rounded-2xl bg-emerald-50 text-emerald-800 text-xs">
+                    <strong>Pickup Location:</strong> Wonderling Flagship Boutique, 14 Linking Road, Bandra West, Mumbai. Ready within 2 hours!
+                  </div>
+                `}
+              </div>
+
+              <button
+                onclick="state.checkoutStep = 2; render();"
+                class="w-full mt-6 py-3.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow-lg transition"
+              >
+                Continue to Payment (${formatINR(total)}) →
+              </button>
+            ` : state.checkoutStep === 2 ? `
+              <span class="text-xs font-bold uppercase text-purple-600">Step 2 of 2 • Secure Payment</span>
+              <h3 class="font-display text-2xl font-bold text-slate-900 mt-1 mb-5">Select Payment Method</h3>
+
+              <div class="space-y-3 mb-6">
+                ${['UPI (GPay / PhonePe)', 'Credit / Debit Card', 'Cash on Delivery (COD)'].map(pm => `
+                  <label
+                    onclick="state.checkoutForm.paymentMethod = '${pm}'; render();"
+                    class="flex items-center justify-between p-4 rounded-2xl border-2 cursor-pointer transition ${state.checkoutForm.paymentMethod === pm ? 'border-purple-600 bg-purple-50/60' : 'border-slate-200'}"
+                  >
+                    <span class="font-heading font-bold text-sm text-slate-900">${pm}</span>
+                    <span class="w-4 h-4 rounded-full border-2 flex items-center justify-center ${state.checkoutForm.paymentMethod === pm ? 'border-purple-600' : 'border-slate-300'}">
+                      ${state.checkoutForm.paymentMethod === pm ? '<span class="w-2 h-2 rounded-full bg-purple-600"></span>' : ''}
+                    </span>
+                  </label>
+                `).join('')}
+              </div>
+
+              <div class="flex gap-3">
+                <button onclick="state.checkoutStep = 1; render();" class="px-5 py-3.5 rounded-full border border-slate-200 text-xs font-semibold">← Back</button>
+                <button
+                  onclick="placeCustomerOrder()"
+                  class="flex-1 py-3.5 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm shadow-lg transition"
+                >
+                  Pay ${formatINR(total)} &amp; Place Order
+                </button>
+              </div>
+            ` : `
+              <!-- Step 3: Instant Confirmation & Invoice -->
+              <div class="text-center py-4">
+                <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto mb-4 text-3xl">✓</div>
+                <span class="px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-xs font-bold">Order Confirmed • ${state.lastPlacedOrder?.id}</span>
+                <h3 class="font-display text-2xl font-bold text-slate-900 mt-2 mb-2">Thank You, ${state.lastPlacedOrder?.customerName}!</h3>
+                <p class="text-xs text-slate-500 max-w-md mx-auto mb-6">
+                  Your order has been received by the Wonderling boutique team and inventory has been reserved.
+                </p>
+                <div class="bg-slate-50 rounded-2xl p-4 text-left text-xs space-y-1.5 mb-6 border border-slate-100">
+                  <div class="flex justify-between"><span class="text-slate-500">Order ID:</span><strong>${state.lastPlacedOrder?.id}</strong></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Fulfillment:</span><strong>${state.lastPlacedOrder?.deliveryType}</strong></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Payment Mode:</span><strong>${state.lastPlacedOrder?.paymentMethod}</strong></div>
+                  <div class="flex justify-between"><span class="text-slate-500">Total Paid (incl. GST):</span><strong class="text-purple-700">${formatINR(state.lastPlacedOrder?.total || 0)}</strong></div>
+                </div>
+                <div class="flex flex-wrap gap-3 justify-center">
+                  <button
+                    onclick="state.isCheckoutOpen = false; state.isOrdersModalOpen = true; render();"
+                    class="px-5 py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold"
+                  >
+                    Track Order
+                  </button>
+                  <button
+                    onclick="state.isCheckoutOpen = false; navigate('admin');"
+                    class="px-5 py-2.5 rounded-full bg-purple-100 text-purple-700 text-xs font-semibold"
+                  >
+                    View in Owner Portal →
+                  </button>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * CUSTOMER "MY ORDERS" & 1-CLICK SIZE EXCHANGE MODAL
+     *************************************************************************/
+    function renderCustomerOrdersModal() {
+      if (!state.isOrdersModalOpen) return '';
+      const steps = ['New Order', 'Packing', 'Shipped', 'Delivered'];
+
+      return `
+        <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+          <div class="bg-white rounded-[2rem] max-w-3xl w-full p-6 sm:p-8 shadow-2xl relative my-auto max-h-[88vh] overflow-y-auto">
+            <button onclick="state.isOrdersModalOpen = false; render();" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center">
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+
+            <h3 class="font-display text-2xl font-bold text-slate-900 mb-1">My Orders &amp; Size Exchanges</h3>
+            <p class="text-xs text-slate-500 mb-6">Track live boutique fulfillment or request a 1-click size swap.</p>
+
+            <div class="space-y-5">
+              ${state.orders.map(order => {
+                const currentStepIdx = steps.indexOf(order.status);
+                return `
+                  <div class="p-5 rounded-3xl border border-slate-200/80 bg-slate-50/40">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                      <div>
+                        <span class="font-heading font-extrabold text-sm text-purple-700">${order.id}</span>
+                        <span class="text-xs text-slate-400 ml-2">${order.date}</span>
+                      </div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-purple-100 text-purple-700">${order.deliveryType}</span>
+                        <span class="font-bold text-sm text-slate-900">${formatINR(order.total)}</span>
+                      </div>
+                    </div>
+
+                    <!-- Timeline -->
+                    <div class="grid grid-cols-4 gap-2 my-4">
+                      ${steps.map((st, idx) => `
+                        <div class="text-center">
+                          <div class="h-1.5 rounded-full mb-1.5 ${idx <= currentStepIdx ? 'bg-purple-600' : 'bg-slate-200'}"></div>
+                          <span class="text-[10px] font-bold ${idx <= currentStepIdx ? 'text-purple-700' : 'text-slate-400'}">${st}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <!-- Items -->
+                    <div class="space-y-2">
+                      ${order.items.map(item => `
+                        <div class="flex items-center justify-between bg-white p-2.5 rounded-2xl border border-slate-100">
+                          <div class="flex items-center gap-3">
+                            <img src="${item.image}" class="w-12 h-12 rounded-xl object-cover" />
+                            <div>
+                              <p class="font-heading font-bold text-xs text-slate-900">${item.title}</p>
+                              <p class="text-[11px] text-slate-500">Size: <strong>${item.size}</strong> • Qty: ${item.qty}</p>
+                            </div>
+                          </div>
+                          <span class="text-xs font-bold text-slate-800">${formatINR(item.price * item.qty)}</span>
+                        </div>
+                      `).join('')}
+                    </div>
+
+                    <!-- Exchange Status or Request Trigger -->
+                    <div class="mt-3 pt-3 border-t border-slate-100 flex items-center justify-between">
+                      ${order.exchangeRequest ? `
+                        <span class="text-xs font-semibold text-amber-700 bg-amber-50 px-3 py-1 rounded-full">
+                          Size Exchange (${order.exchangeRequest.fromSize} → ${order.exchangeRequest.toSize}): <strong>${order.exchangeRequest.status}</strong>
+                        </span>
+                      ` : `
+                        <span class="text-[11px] text-slate-400">${order.trackingId ? 'Tracking: ' + order.trackingId : '7-day easy size swap eligible'}</span>
+                        <button
+                          onclick="state.exchangeModalOrderId = '${order.id}'; state.exchangeTargetSize = '2-4Y'; render();"
+                          class="text-xs font-semibold text-purple-600 hover:underline"
+                        >
+                          Request Size Exchange →
+                        </button>
+                      `}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            ${state.exchangeModalOrderId ? `
+              <div class="mt-6 p-5 rounded-3xl bg-purple-50 border border-purple-200">
+                <h4 class="font-heading font-bold text-sm text-slate-900 mb-3">Request Size Exchange for ${state.exchangeModalOrderId}</h4>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Select New Size Needed</label>
+                    <select onchange="state.exchangeTargetSize = this.value" class="w-full px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs font-bold">
+                      ${AGES.map(a => `<option value="${a}" ${state.exchangeTargetSize === a ? 'selected' : ''}>${a}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Reason</label>
+                    <input type="text" value="${state.exchangeReason}" oninput="state.exchangeReason = this.value" class="w-full px-3 py-2 rounded-xl bg-white border border-purple-200 text-xs" />
+                  </div>
+                </div>
+                <div class="flex gap-2">
+                  <button onclick="submitExchangeRequest('${state.exchangeModalOrderId}')" class="px-4 py-2 rounded-full bg-purple-600 text-white text-xs font-semibold">Submit Exchange Request</button>
+                  <button onclick="state.exchangeModalOrderId = null; render();" class="px-4 py-2 rounded-full bg-white text-slate-600 text-xs font-semibold">Cancel</button>
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    /*************************************************************************
+     * PART 2: WONDERLING OWNER ORDER & STORE MANAGEMENT PORTAL (/admin)
+     *************************************************************************/
+    function renderOwnerPortal() {
+      if (!state.ownerAuthenticated) {
+        return `
+          <div class="min-h-[78vh] flex items-center justify-center bg-[#EFE8FA]/60 px-4 py-12">
+            <div class="bg-white rounded-[2rem] max-w-md w-full p-8 shadow-xl border border-purple-100 text-center">
+              <div class="w-14 h-14 rounded-2xl bg-purple-100 text-purple-700 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="lock" class="w-6 h-6"></i>
+              </div>
+              <h2 class="font-display text-2xl font-bold text-slate-900">Wonderling Owner Portal</h2>
+              <p class="text-xs text-slate-500 mt-1 mb-6">Manage live customer orders, size-matrix inventory, and boutique analytics.</p>
+
+              <div class="space-y-3 text-left mb-5">
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Owner Email</label>
+                  <input type="email" value="owner@wonderling.in" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold text-slate-600 mb-1">Boutique Passcode</label>
+                  <input type="password" value="••••••••" readonly class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700" />
+                </div>
+              </div>
+
+              <button
+                onclick="state.ownerAuthenticated = true; saveState(); showToast('Welcome back to Wonderling Owner Portal!', 'purple'); render();"
+                class="w-full py-3.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white font-semibold text-sm shadow-lg transition"
+              >
+                Demo Owner Login →
+              </button>
+              <button onclick="navigate('home')" class="mt-4 text-xs text-slate-500 hover:text-purple-600">← Back to Customer Storefront</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const totalRevenue = state.orders.reduce((sum, o) => sum + o.total, 0);
+      const pendingOrdersCount = state.orders.filter(o => o.status === 'New Order' || o.status === 'Packing').length;
+      const pendingExchangesCount = state.orders.filter(o => o.exchangeRequest && o.exchangeRequest.status === 'Pending').length;
+      const lowStockCount = state.products.reduce((cnt, p) => cnt + AGES.filter(a => (p.stock[a] || 0) <= 2).length, 0);
+
+      const filteredOrders = state.orderFilter === 'All'
+        ? state.orders
+        : state.orders.filter(o => o.status === state.orderFilter);
+
+      // Size-wise sales calculation for analytics
+      const sizeSales = { '0-6M': 0, '6-12M': 0, '1-2Y': 0, '2-4Y': 0, '4-5Y': 0 };
+      state.orders.forEach(o => o.items.forEach(i => {
+        if (sizeSales[i.size] !== undefined) sizeSales[i.size] += i.qty;
+      }));
+      const maxSizeSold = Math.max(1, ...Object.values(sizeSales));
+
+      return `
+        <div class="min-h-screen bg-slate-50 pb-16">
+          <!-- Owner Header Strip -->
+          <div class="bg-slate-900 text-white py-6">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-purple-600 text-[10px] font-bold uppercase">Owner Admin</span>
+                  <span class="text-xs text-slate-400">Live Synced with Wonderling Storefront</span>
+                </div>
+                <h1 class="font-display text-2xl sm:text-3xl font-bold mt-1">Wonderling Command Center</h1>
+              </div>
+
+              <div class="flex flex-wrap items-center gap-2">
+                ${[
+                  { id: 'orders', label: `Orders (${state.orders.length})` },
+                  { id: 'inventory', label: `Size Inventory (${state.products.length})` },
+                  { id: 'exchanges', label: `Exchanges (${pendingExchangesCount})` },
+                  { id: 'analytics', label: 'Analytics & Coupons' }
+                ].map(tab => `
+                  <button
+                    onclick="state.adminTab = '${tab.id}'; render();"
+                    class="px-4 py-2 rounded-full text-xs font-semibold transition ${state.adminTab === tab.id ? 'bg-purple-600 text-white shadow' : 'bg-slate-800 text-slate-300 hover:bg-slate-700'}"
+                  >
+                    ${tab.label}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
+            <!-- KPI Row -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+              <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Total Online Revenue</p>
+                <p class="font-display text-2xl font-bold text-slate-900 mt-1">${formatINR(totalRevenue)}</p>
+                <span class="text-[11px] text-emerald-600 font-semibold">Across ${state.orders.length} boutique orders</span>
+              </div>
+              <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Orders to Fulfill</p>
+                <p class="font-display text-2xl font-bold text-purple-700 mt-1">${pendingOrdersCount}</p>
+                <span class="text-[11px] text-slate-500">New &amp; Packing queue</span>
+              </div>
+              <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Exchange Requests</p>
+                <p class="font-display text-2xl font-bold text-amber-600 mt-1">${pendingExchangesCount}</p>
+                <span class="text-[11px] text-slate-500">Awaiting size approval</span>
+              </div>
+              <div class="bg-white p-5 rounded-3xl border border-slate-100 shadow-2xs">
+                <p class="text-xs font-semibold text-slate-500">Low-Stock Size Alerts</p>
+                <p class="font-display text-2xl font-bold text-rose-600 mt-1">${lowStockCount}</p>
+                <span class="text-[11px] text-slate-500">Variants with ≤ 2 pieces</span>
+              </div>
+            </div>
+
+            ${state.adminTab === 'orders' ? `
+              <!-- LIVE ORDER INBOX -->
+              <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                  <h2 class="font-display text-xl font-bold text-slate-900">Live Customer Order Queue</h2>
+                  <div class="flex flex-wrap gap-1.5">
+                    ${['All', 'New Order', 'Packing', 'Shipped', 'Delivered'].map(st => `
+                      <button
+                        onclick="state.orderFilter = '${st}'; render();"
+                        class="px-3 py-1.5 rounded-full text-xs font-semibold transition ${state.orderFilter === st ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}"
+                      >
+                        ${st}
+                      </button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                <div class="space-y-4">
+                  ${filteredOrders.map(order => `
+                    <div class="p-5 rounded-2xl border border-slate-200/80 hover:border-purple-200 transition flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                      <div class="space-y-1.5">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class="font-heading font-extrabold text-base text-purple-700">${order.id}</span>
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${
+                            order.status === 'New Order' ? 'bg-rose-100 text-rose-700' :
+                            order.status === 'Packing' ? 'bg-amber-100 text-amber-700' :
+                            order.status === 'Shipped' ? 'bg-sky-100 text-sky-700' :
+                            'bg-emerald-100 text-emerald-700'
+                          }">${order.status}</span>
+                          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">${order.deliveryType}</span>
+                          <span class="text-xs text-slate-400">${order.date}</span>
+                        </div>
+                        <p class="text-sm font-bold text-slate-900">${order.customerName} <span class="font-normal text-slate-500">(${order.phone})</span></p>
+                        <p class="text-xs text-slate-500">${order.address}</p>
+                        <div class="flex flex-wrap gap-2 pt-1">
+                          ${order.items.map(i => `
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-900 text-xs font-medium">
+                              <strong>${i.qty}×</strong> ${i.title} <span class="px-1.5 py-0.2 bg-white rounded text-[11px] font-bold">${i.size}</span>
+                            </span>
+                          `).join('')}
+                        </div>
+                      </div>
+
+                      <div class="flex flex-col sm:flex-row lg:flex-col items-start sm:items-center lg:items-end justify-between gap-3 shrink-0">
+                        <div class="text-left lg:text-right">
+                          <p class="font-extrabold text-lg text-slate-900">${formatINR(order.total)}</p>
+                          <p class="text-[11px] text-slate-500">${order.paymentMethod}</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                          ${order.status === 'New Order' ? `
+                            <button onclick="advanceOrderStatus('${order.id}', 'Packing')" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-semibold">Start Packing</button>
+                          ` : ''}
+                          ${order.status === 'Packing' ? `
+                            <button onclick="advanceOrderStatus('${order.id}', 'Shipped')" class="px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-semibold">Mark Shipped / Ready</button>
+                          ` : ''}
+                          ${order.status === 'Shipped' ? `
+                            <button onclick="advanceOrderStatus('${order.id}', 'Delivered')" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold">Mark Delivered</button>
+                          ` : ''}
+                          <button
+                            onclick="state.packingSlipOrderId = '${order.id}'; render();"
+                            class="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-100 text-xs font-semibold text-slate-700"
+                          >
+                            Packing Slip
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+            ` : state.adminTab === 'inventory' ? `
+              <!-- SIZE-MATRIX INVENTORY SYNC -->
+              <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                <div class="flex flex-wrap items-center justify-between gap-3 mb-6">
+                  <div>
+                    <h2 class="font-display text-xl font-bold text-slate-900">Clothing Catalog &amp; Size-Matrix Stock (0–5Y)</h2>
+                    <p class="text-xs text-slate-500">Adjust stock counts in real time when offline shop sales arrive.</p>
+                  </div>
+                  <button
+                    onclick="state.newProductModalOpen = true; render();"
+                    class="px-4 py-2.5 rounded-full bg-[#7C3AED] hover:bg-[#6D28D9] text-white text-xs font-semibold shadow"
+                  >
+                    + Add New Outfit
+                  </button>
+                </div>
+
+                <div class="overflow-x-auto">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 text-slate-600 font-bold uppercase">
+                      <tr>
+                        <th class="p-3 rounded-l-xl">Outfit</th>
+                        <th class="p-3">Price</th>
+                        ${AGES.map(a => `<th class="p-3 text-center">${a}</th>`).join('')}
+                        <th class="p-3 rounded-r-xl text-right">Total</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                      ${state.products.map(p => {
+                        const rowTotal = Object.values(p.stock).reduce((a, b) => a + b, 0);
+                        return `
+                          <tr class="hover:bg-purple-50/30">
+                            <td class="p-3">
+                              <div class="flex items-center gap-3">
+                                <img src="${p.image}" class="w-11 h-11 rounded-xl object-cover" />
+                                <div>
+                                  <p class="font-bold text-slate-900">${p.title}</p>
+                                  <p class="text-[11px] text-slate-500">${p.id} • ${p.category} • ${p.gender}</p>
+                                </div>
+                              </div>
+                            </td>
+                            <td class="p-3 font-bold text-slate-900">${formatINR(p.price)}</td>
+                            ${AGES.map(a => {
+                              const qty = p.stock[a] || 0;
+                              return `
+                                <td class="p-3">
+                                  <div class="flex items-center justify-center gap-1.5">
+                                    <button onclick="adjustProductStock('${p.id}', '${a}', -1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold">−</button>
+                                    <span class="w-6 text-center font-bold ${qty <= 2 ? 'text-rose-600' : 'text-slate-900'}">${qty}</span>
+                                    <button onclick="adjustProductStock('${p.id}', '${a}', 1)" class="w-6 h-6 rounded bg-slate-100 hover:bg-slate-200 font-bold">+</button>
+                                  </div>
+                                </td>
+                              `;
+                            }).join('')}
+                            <td class="p-3 text-right font-extrabold text-purple-700">${rowTotal}</td>
+                          </tr>
+                        `;
+                      }).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            ` : state.adminTab === 'exchanges' ? `
+              <!-- SIZE EXCHANGE REQUESTS -->
+              <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                <h2 class="font-display text-xl font-bold text-slate-900 mb-4">Customer Size Exchange Requests</h2>
+                ${state.orders.filter(o => o.exchangeRequest).length === 0 ? `
+                  <p class="text-sm text-slate-500 py-8 text-center">No exchange requests at the moment.</p>
+                ` : `
+                  <div class="space-y-4">
+                    ${state.orders.filter(o => o.exchangeRequest).map(o => `
+                      <div class="p-5 rounded-2xl border border-purple-100 bg-purple-50/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                        <div>
+                          <span class="font-bold text-purple-700 text-sm">${o.id} — ${o.customerName}</span>
+                          <p class="text-xs text-slate-700 mt-1">
+                            Item: <strong>${o.items[0].title}</strong> • Swap Size:
+                            <span class="px-2 py-0.5 rounded bg-white font-bold">${o.exchangeRequest.fromSize}</span> →
+                            <span class="px-2 py-0.5 rounded bg-purple-600 text-white font-bold">${o.exchangeRequest.toSize}</span>
+                          </p>
+                          <p class="text-xs text-slate-500 mt-1">Reason: "${o.exchangeRequest.reason}"</p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                          ${o.exchangeRequest.status === 'Pending' ? `
+                            <button onclick="handleExchangeDecision('${o.id}', 'Approved')" class="px-4 py-2 rounded-full bg-emerald-600 text-white text-xs font-semibold">Approve &amp; Restock</button>
+                            <button onclick="handleExchangeDecision('${o.id}', 'Declined')" class="px-4 py-2 rounded-full bg-white border border-slate-200 text-slate-700 text-xs font-semibold">Decline</button>
+                          ` : `
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-800">${o.exchangeRequest.status}</span>
+                          `}
+                        </div>
+                      </div>
+                    `).join('')}
+                  </div>
+                `}
+              </div>
+            ` : `
+              <!-- ANALYTICS & PROMO CODES -->
+              <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <h3 class="font-display text-lg font-bold text-slate-900 mb-4">Top-Selling Age Brackets (0–5Y)</h3>
+                  <div class="space-y-3.5">
+                    ${AGES.map(age => {
+                      const sold = sizeSales[age] || 0;
+                      const pct = Math.round((sold / maxSizeSold) * 100);
+                      return `
+                        <div>
+                          <div class="flex justify-between text-xs font-bold mb-1">
+                            <span>Age ${age}</span>
+                            <span class="text-purple-700">${sold} units sold</span>
+                          </div>
+                          <div class="h-3 rounded-full bg-purple-50 overflow-hidden">
+                            <div style="width: ${Math.max(12, pct)}%" class="h-full bg-purple-600 rounded-full"></div>
+                          </div>
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+
+                <div class="bg-white rounded-3xl border border-slate-100 shadow-sm p-6">
+                  <h3 class="font-display text-lg font-bold text-slate-900 mb-4">Active Boutique Promo Codes</h3>
+                  <div class="space-y-3">
+                    ${state.coupons.map((c, idx) => `
+                      <div class="p-4 rounded-2xl border border-slate-100 flex items-center justify-between">
+                        <div>
+                          <span class="font-mono font-bold text-sm text-purple-700 bg-purple-50 px-2.5 py-1 rounded-lg">${c.code}</span>
+                          <p class="text-xs text-slate-600 mt-1">${c.label} (Min: ${formatINR(c.minOrder)})</p>
+                        </div>
+                        <button
+                          onclick="state.coupons[${idx}].active = !state.coupons[${idx}].active; saveState(); render();"
+                          class="px-3.5 py-1.5 rounded-full text-xs font-bold ${c.active ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}"
+                        >
+                          ${c.active ? 'Active' : 'Paused'}
+                        </button>
+                      </div>
+                    `).join('')}
+                  </div>
+                </div>
+              </div>
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminModals() {
+      let html = '';
+      if (state.packingSlipOrderId) {
+        const o = state.orders.find(ord => ord.id === state.packingSlipOrderId);
+        if (o) {
+          html += `
+            <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+              <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative">
+                <button onclick="state.packingSlipOrderId = null; render();" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+                <div class="border-b border-dashed border-slate-300 pb-3 mb-3">
+                  <p class="font-display font-bold text-lg text-slate-900">WONDERLING BOUTIQUE</p>
+                  <p class="text-xs text-slate-500">Packing Slip &amp; GST Dispatch Label • ${o.id}</p>
+                </div>
+                <div class="text-xs space-y-1 mb-4">
+                  <p><strong>Customer:</strong> ${o.customerName} (${o.phone})</p>
+                  <p><strong>Mode:</strong> ${o.deliveryType}</p>
+                  <p><strong>Address:</strong> ${o.address}</p>
+                </div>
+                <div class="border-y border-slate-200 py-2.5 space-y-1.5 text-xs mb-4">
+                  ${o.items.map(i => `<div class="flex justify-between"><span>${i.qty}× ${i.title} (${i.size})</span><strong>${formatINR(i.price * i.qty)}</strong></div>`).join('')}
+                </div>
+                <div class="flex justify-between font-bold text-sm mb-5">
+                  <span>Total (incl. GST)</span>
+                  <span>${formatINR(o.total)}</span>
+                </div>
+                <button onclick="window.print()" class="w-full py-2.5 rounded-full bg-slate-900 text-white text-xs font-semibold">Print Packing Slip</button>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      if (state.newProductModalOpen) {
+        html += `
+          <div class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+            <form onsubmit="addNewBoutiqueProduct(event)" class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-7 shadow-2xl relative space-y-3.5 my-auto">
+              <button type="button" onclick="state.newProductModalOpen = false; render();" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center"><i data-lucide="x" class="w-4 h-4"></i></button>
+              <h3 class="font-display text-xl font-bold text-slate-900">Add New Kids' Outfit (0–5Y)</h3>
+              <input required name="title" placeholder="Outfit Name (e.g., Pastel Muslin Frock)" class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs" />
+              <div class="grid grid-cols-2 gap-3">
+                <select name="category" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                  ${CATEGORIES.map(c => `<option value="${c}">${c}</option>`).join('')}
+                </select>
+                <select name="gender" class="px-3 py-2 rounded-xl border border-slate-200 text-xs">
+                  <option value="Unisex">Unisex</option>
+                  <option value="Girl">Girl</option>
+                  <option value="Boy">Boy</option>
+                </select>
+              </div>
+              <div class="grid grid-cols-3 gap-2">
+                <input required name="fabric" placeholder="Fabric (100% Cotton)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                <input required type="number" name="price" placeholder="Selling Price (₹)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+                <input required type="number" name="mrp" placeholder="MRP (₹)" class="px-3 py-2 rounded-xl border border-slate-200 text-xs" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-slate-600 mb-1">Initial Stock per Age Size</label>
+                <div class="grid grid-cols-5 gap-2">
+                  ${AGES.map((a, idx) => `
+                    <div>
+                      <span class="block text-[10px] text-center font-bold text-slate-500">${a}</span>
+                      <input type="number" name="s${idx}" value="4" min="0" class="w-full px-2 py-1.5 rounded-lg border border-slate-200 text-xs text-center font-bold" />
+                    </div>
+                  `).join('')}
+                </div>
+              </div>
+              <textarea name="description" rows="2" placeholder="Outfit description & care notes..." class="w-full px-3.5 py-2 rounded-xl border border-slate-200 text-xs"></textarea>
+              <button type="submit" class="w-full py-3 rounded-full bg-[#7C3AED] text-white text-xs font-semibold shadow">Publish to Storefront</button>
+            </form>
+          </div>
+        `;
+      }
+      return html;
+    }
+
+    /*************************************************************************
+     * MASTER RENDER LOOP
+     *************************************************************************/
+    function render() {
+      const app = document.getElementById('app');
+
+      let mainContent = '';
+      if (state.view === 'admin') {
+        mainContent = renderOwnerPortal();
+      } else if (state.view === 'shop') {
+        mainContent = renderShopView() + renderTrustBadgesAndFooter();
+      } else if (state.view === 'about' || state.view === 'contact') {
+        mainContent = renderAboutOrContactView() + renderTrustBadgesAndFooter();
+      } else {
+        // Exact Section-by-Section Replica Home Page
+        mainContent = `
+          ${renderHeroSection()}
+          ${renderShopByAge()}
+          ${renderShopByCategoryBento()}
+          ${renderWhyChooseWonderling()}
+          ${renderNewArrivalsSection()}
+          ${renderLovedByMomsBanner()}
+          ${renderTestimonials()}
+          ${renderTrustBadgesAndFooter()}
+        `;
+      }
+
+      app.innerHTML = `
+        ${renderNavbar()}
+        <main>${mainContent}</main>
+        ${renderProductDetailModal()}
+        ${renderSizeChartModal()}
+        ${renderCartDrawer()}
+        ${renderWishlistDrawer()}
+        ${renderCheckoutModal()}
+        ${renderCustomerOrdersModal()}
+        ${renderAdminModals()}
+      `;
+
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+    }
+
+    // Initial Render
+    window.addEventListener('DOMContentLoaded', render);
+    render();
+  </script>
+</body>
+</html>
